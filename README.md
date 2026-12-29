@@ -79,6 +79,12 @@ trapwatch check-contract <TON_ADDRESS>
 
 # Run continuous live block monitoring (Ctrl+C for graceful checkpoint shutdown)
 trapwatch watch --once
+
+# Re-run the configured explainer (deterministic or free-tier LLM failover) on a saved finding
+trapwatch explain <FINGERPRINT_OR_PREFIX>
+
+# Process Telegram pre-moderation callbacks (Publish / Skip / False Positive)
+trapwatch moderate --once
 ```
 
 ---
@@ -113,6 +119,14 @@ See [SECURITY.md](SECURITY.md) for the full threat model and private vulnerabili
 
 ---
 
+## Optional Stage 4 Integrations (All Free-Tier & Strictly Read-Only)
+
+- **Free-Tier LLM Explainer (`explainer/llm.py`):** OpenAI-compatible HTTP client (`httpx`, zero extra SDKs) supporting presets for **NVIDIA NIM (`nvidia`, default ordered failover `nvidia/nemotron-3-ultra-550b-a55b` -> `nvidia/nemotron-3-super-120b-a12b`)**, **Groq (`groq`)**, **Google AI Studio (`gemini`)**, **OpenRouter (`openrouter`)**, and local **Ollama (`ollama`)**, plus automatic fallback to `DeterministicExplainer`. Always tries the stronger primary model first, transparently reporting when a backup model is active, while keeping `score`/`severity` strictly deterministic and quarantining `untrusted_text`.
+- **Telegram Pre-Moderation Sink (`sinks/telegram.py`):** Human-in-the-loop workflow (`Publish` / `Skip` / `False Positive` inline buttons in a private admin chat) backed by atomic SQLite CAS (`pending -> publishing -> published`), strict `admin_chat_id` + `admin_user_ids` authorization, full HTML escaping, and URL defanging (`hxxps://`, `t[.]me/`). Public channel posts never auto-publish and never include raw untrusted strings.
+- **Selective Acton TVM Emulator (`emulator/acton.py`):** Optional read-only `acton rpc trace` / `acton retrace` hook with strict input validation, hard per-block call budgets, subprocess timeouts (`shell=False`), and graceful fallback to `NoopEmulator` when `acton` is not installed.
+
+---
+
 ## Verification
 
 ```bash
@@ -141,8 +155,8 @@ See [SECURITY.md](SECURITY.md) for the full threat model and private vulnerabili
 - `src/trapwatch_ton/emulator/` — optional selective TVM emulation hook.
 - `src/trapwatch_ton/scoring/` — deterministic severity & score engine (`0–100`).
 - `src/trapwatch_ton/storage/` — crash-safe SQLite WAL store (cursor, findings dedup, watched actor graph, alert delivery log).
-- `src/trapwatch_ton/explainer/` — deterministic explainer and future optional free-tier LLM hook.
-- `src/trapwatch_ton/sinks/` — pluggable alert sinks (`console`, `jsonl`, future `telegram`).
+- `src/trapwatch_ton/explainer/` — deterministic explainer and optional free-tier OpenAI-compatible LLM failover (`nvidia`, `groq`, `gemini`, `openrouter`, `ollama`).
+- `src/trapwatch_ton/sinks/` — pluggable alert sinks (`console`, `jsonl`, `telegram_moderation`).
 - `src/trapwatch_ton/pipeline/` — block-scanning orchestration loop with graceful shutdown.
 - `scripts/check_repo_hygiene.py` — offline secret and hygiene scanner.
 
