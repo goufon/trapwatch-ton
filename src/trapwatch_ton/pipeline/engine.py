@@ -1,0 +1,569 @@
+"""End-to-end block ingestion, detection, scoring, persistence, and alert dispatch."""
+
+from __future__ import annotations
+
+import logging
+import signal
+import threading
+import time
+from collections import OrderedDict
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field, replace
+from typing import Any
+
+from trapwatch_ton.chain.parser import (
+    parse_account_snapshot,
+    parse_block_batch,
+    parse_masterchain_head,
+    parse_trace,
+)
+from trapwatch_ton.config import ScannerConfig
+from trapwatch_ton.detectors.base import ScanContext
+from trapwatch_ton.detectors.registry import DetectorErrorRecord, DetectorRegistry
+from trapwatch_ton.emulator.base import NoopEmulator, TransactionEmulator
+from trapwatch_ton.explainer.base import DeterministicExplainer, Explainer
+from trapwatch_ton.models import AccountSnapshot, BlockBatch, DetectorKind, Finding, ScoredFinding, Severity
+from trapwatch_ton.registry.loader import VerifiedRegistry
+from trapwatch_ton.scoring.engine import ScoringEngine
+from trapwatch_ton.sinks.base import AlertSink
+from trapwatch_ton.storage.sqlite import SQLiteStore
+from trapwatch_ton.ton.address import normalize, to_friendly
+from trapwatch_ton.ton.client import ToncenterClient, ToncenterError
+from trapwatch_ton.ton.units import format_ton
+
+logger = logging.getLogger(__name__)
+
+_DEFAULT_ACCOUNT_CACHE_TTL = 60.0
+_DEFAULT_ACCOUNT_CACHE_MAX = 2048
+
+
+class _TTLAccountCache:
+    """Bounded cross-block LRU/TTL cache avoiding redundant `/accountStates` RPC calls."""
+
+    def __init__(
+        self,
+        *,
+        ttl_seconds: float = _DEFAULT_ACCOUNT_CACHE_TTL,
+        max_entries: int = _DEFAULT_ACCOUNT_CACHE_MAX,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self._ttl = ttl_seconds
+        self._max = max_entries
+        self._clock = clock
+        self._entries: OrderedDict[str, tuple[float, AccountSnapshot]] = OrderedDict()
+
+    def get(self, address: str) -> AccountSnapshot | None:
+        item = self._entries.get(address)
+        if item is None:
+            return None
+        expires_at, snap = item
+        if self._clock() >= expires_at:
+            self._entries.pop(address, None)
+            return None
+        self._entries.move_to_end(address)
+        return snap
+
+    def put(self, address: str, snap: AccountSnapshot) -> None:
+        self._entries[address] = (self._clock() + self._ttl, snap)
+        self._entries.move_to_end(address)
+        while len(self._entries) > self._max:
+            self._entries.popitem(last=False)
+
+    def invalidate(self, addresses: Sequence[str] | set[str]) -> None:
+        """Evict accounts mutated in the current block/trace so detectors never read stale BoCs."""
+        for addr in addresses:
+            self._entries.pop(addr, None)
+
+
+@dataclass(frozen=True)
+class BlockScanReport:
+    """Result summary produced after scanning a masterchain block or single trace."""
+
+    mc_seqno: int | None
+    traces_scanned: int
+    findings: tuple[ScoredFinding, ...] = ()
+    new_findings: int = 0
+    alerts_emitted: int = 0
+    truncated: bool = False
+    cursor_advanced: bool = False
+    detector_errors: tuple[DetectorErrorRecord, ...] = ()
+    sink_errors: tuple[str, ...] = field(default_factory=tuple)
+
+
+class ScannerEngine:
+    """Coordinates chain reads, pluggable detectors, deterministic scoring, SQLite WAL, and sinks."""
+
+    def __init__(
+        self,
+        *,
+        config: ScannerConfig,
+        client: ToncenterClient,
+        store: SQLiteStore,
+        registry: VerifiedRegistry,
+        detectors: DetectorRegistry,
+        sinks: Sequence[AlertSink] = (),
+        explainer: Explainer | None = None,
+        emulator: TransactionEmulator | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
+        account_cache_ttl: float = _DEFAULT_ACCOUNT_CACHE_TTL,
+    ) -> None:
+        self.config = config
+        self.client = client
+        self.store = store
+        self.registry = registry
+        self.detectors = detectors
+        self.sinks = list(sinks)
+        self._fallback_explainer = DeterministicExplainer()
+        self.explainer: Explainer = explainer or self._fallback_explainer
+        self.emulator: TransactionEmulator = emulator or NoopEmulator()
+        self.scorer = ScoringEngine(registry=registry, store=store)
+        self._sleep = sleep
+        self._account_cache = _TTLAccountCache(ttl_seconds=account_cache_ttl, clock=clock)
+        self.store.seed_watched_actors(registry)
+
+    def _make_context(self, *, watched_addresses: set[str]) -> ScanContext:
+        def load_accounts(addresses: Sequence[str]) -> dict[str, AccountSnapshot]:
+            out: dict[str, AccountSnapshot] = {}
+            missing: list[str] = []
+            for addr in addresses:
+                cached = self._account_cache.get(addr)
+                if cached is not None:
+                    out[addr] = cached
+                else:
+                    missing.append(addr)
+            if missing:
+                raw_map, book = self.client.account_states(missing, include_boc=True)
+                for norm, item in raw_map.items():
+                    snap = parse_account_snapshot(item, address_book=book)
+                    if snap is not None:
+                        self._account_cache.put(norm, snap)
+                        out[norm] = snap
+            return out
+
+        def load_nfts(addresses: Sequence[str]) -> dict[str, dict[str, Any]]:
+            return self.client.nft_items(addresses)
+
+        return ScanContext(
+            registry=self.registry,
+            store=self.store,
+            emulator=self.emulator,
+            account_loader=load_accounts,
+            nft_loader=load_nfts,
+            watched_addresses=watched_addresses,
+        )
+
+    def scan_block(
+        self,
+        mc_seqno: int,
+        *,
+        root_hash: str | None = None,
+        gen_utime: int | None = None,
+        update_cursor: bool = False,
+        allow_truncated_cursor_advance: bool = False,
+    ) -> BlockScanReport:
+        """Fetch all traces for `mc_seqno`, run active detectors, score, persist, and alert."""
+        if mc_seqno < 1:
+            raise ValueError("mc_seqno must be >= 1")
+        raw_traces, address_book, truncated = self.client.fetch_all_traces_for_block(
+            mc_seqno, include_actions=True
+        )
+        block = parse_block_batch(
+            mc_seqno,
+            raw_traces,
+            root_hash=root_hash,
+            gen_utime=gen_utime,
+            address_book=address_book,
+            truncated=truncated,
+        )
+        report = self.process_block_batch(block)
+        advanced = False
+        if update_cursor:
+            if truncated and not allow_truncated_cursor_advance:
+                logger.warning(
+                    "Block %s trace pagination was truncated; preserving cursor for safety",
+                    mc_seqno,
+                )
+            else:
+                advanced = self.store.update_cursor(mc_seqno, root_hash=root_hash)
+        return replace(report, cursor_advanced=advanced)
+
+    def process_block_batch(self, block: BlockBatch) -> BlockScanReport:
+        """Run detectors over an already-parsed BlockBatch (also ideal for offline golden tests)."""
+        mutated = {tx.account for tr in block.traces for tx in tr.transactions.values()}
+        self._account_cache.invalidate(mutated)
+        watched = self.store.list_watched_addresses()
+        ctx = self._make_context(watched_addresses=watched)
+        raw_findings, det_errors = self.detectors.run_block(
+            block,
+            ctx,
+            enabled=self.config.enabled_detectors,
+            disabled=self.config.disabled_detectors,
+        )
+        return self._finalize_findings(
+            mc_seqno=block.mc_seqno,
+            traces_scanned=len(block.traces),
+            raw_findings=raw_findings,
+            detector_errors=det_errors,
+            truncated=block.truncated,
+            watched_addresses=watched,
+        )
+
+    def scan_trace_hash(self, trace_or_tx_hash: str) -> BlockScanReport:
+        """Fetch and analyze a single trace by `trace_id` or `tx_hash`."""
+        payload = self.client.trace_by_hash(trace_or_tx_hash, include_actions=True)
+        raw_traces = [t for t in (payload.get("traces") or []) if isinstance(t, dict)]
+        address_book = (
+            payload.get("address_book") if isinstance(payload.get("address_book"), dict) else {}
+        )
+        watched = self.store.list_watched_addresses()
+        ctx = self._make_context(watched_addresses=watched)
+        all_findings: list[Finding] = []
+        all_errors: list[DetectorErrorRecord] = []
+        parsed_count = 0
+        mc_seqno: int | None = None
+        for raw_trace in raw_traces:
+            trace = parse_trace(raw_trace, address_book=address_book)
+            if trace is None:
+                continue
+            self._account_cache.invalidate({tx.account for tx in trace.transactions.values()})
+            parsed_count += 1
+            if mc_seqno is None:
+                mc_seqno = trace.mc_seqno
+            findings, errors = self.detectors.run_trace(
+                trace,
+                ctx,
+                enabled=self.config.enabled_detectors,
+                disabled=self.config.disabled_detectors,
+            )
+            all_findings.extend(findings)
+            all_errors.extend(errors)
+        return self._finalize_findings(
+            mc_seqno=mc_seqno,
+            traces_scanned=parsed_count,
+            raw_findings=all_findings,
+            detector_errors=all_errors,
+            truncated=False,
+            watched_addresses=watched,
+        )
+
+    def retry_failed_alerts(
+        self,
+        *,
+        max_attempts: int = 3,
+        retry_cooldown_seconds: int = 30,
+    ) -> int:
+        """Outbox retry pass for findings whose previous delivery failed older than cooldown."""
+        retried_ok = 0
+        for sink in self.sinks:
+            pending_payloads = self.store.list_retryable_findings(
+                sink.name,
+                min_severity=self.config.min_severity,
+                max_attempts=max_attempts,
+                retry_cooldown_seconds=retry_cooldown_seconds,
+            )
+            for payload in pending_payloads:
+                scored = _scored_from_payload(payload)
+                if scored is None:
+                    continue
+                if scored.explanation is None:
+                    scored = replace(scored, explanation=self._safe_explain(scored))
+                try:
+                    sink.emit(scored)
+                except Exception as exc:
+                    err_text = f"{sink.name}: {type(exc).__name__}: {exc}"
+                    logger.warning("Alert retry failed for %s on %s: %s", scored.finding.fingerprint, sink.name, err_text)
+                    self.store.record_alert(
+                        scored.finding.fingerprint, sink.name, status="failed", error=err_text
+                    )
+                else:
+                    self.store.record_alert(scored.finding.fingerprint, sink.name, status="sent")
+                    retried_ok += 1
+        return retried_ok
+
+    def inspect_contract(self, address: str) -> dict[str, Any]:
+        """Inspect a single TON address against `/accountStates` and verified registries."""
+        canonical = normalize(address)
+        raw_map, book = self.client.account_states([canonical], include_boc=True)
+        raw_state = raw_map.get(canonical)
+        snap = parse_account_snapshot(raw_state, address_book=book) if raw_state else None
+        code_entry = self.registry.lookup_code(snap.code_hash) if snap else None
+        market_role = self.registry.lookup_marketplace_role(canonical)
+        token_entry = self.registry.tokens_by_address.get(canonical)
+        attacker_entry = self.registry.lookup_attacker(canonical)
+        watched_actor = self.store.get_watched_actor(canonical)
+        bounceable = snap.status == "active" if snap is not None else False
+        return {
+            "address": canonical,
+            "user_friendly": to_friendly(canonical, bounceable=bounceable),
+            "status": snap.status if snap else "unknown",
+            "balance_nano": snap.balance_nano if snap else 0,
+            "balance_ton": format_ton(snap.balance_nano) if snap else "0",
+            "code_hash": snap.code_hash if snap else None,
+            "has_data_boc": bool(snap and snap.data_boc),
+            "interfaces": list(snap.interfaces) if snap else [],
+            "domain": snap.domain if snap else None,
+            "known_contract_code": (
+                {
+                    "type": code_entry.contract_type,
+                    "family": code_entry.family,
+                    "name": code_entry.name,
+                    "version": code_entry.version,
+                    "confirmed": code_entry.confirmed,
+                }
+                if code_entry
+                else None
+            ),
+            "verified_marketplace_role": (
+                {"marketplace": market_role[0], "role": market_role[1]} if market_role else None
+            ),
+            "verified_token": (
+                {"symbol": token_entry.symbol, "name": token_entry.name, "decimals": token_entry.decimals}
+                if token_entry
+                else None
+            ),
+            "known_attacker_cluster": (
+                {
+                    "cluster_id": attacker_entry.cluster_id,
+                    "role": attacker_entry.role,
+                    "notes": attacker_entry.notes,
+                }
+                if attacker_entry
+                else (
+                    {
+                        "cluster_id": watched_actor["cluster_id"],
+                        "role": watched_actor["role"],
+                        "notes": watched_actor["notes"],
+                    }
+                    if watched_actor
+                    else None
+                )
+            ),
+            "note": "Registry match identifies verified code/roles only; never a blanket safety guarantee.",
+        }
+
+    def watch_once(
+        self,
+        *,
+        start_seqno: int | None = None,
+        stop_event: threading.Event | None = None,
+    ) -> list[BlockScanReport]:
+        """Advance masterchain cursor up to `head - confirmation_lag` (capped per tick)."""
+        self.retry_failed_alerts()
+
+        head_seqno, head_root_hash, head_utime = parse_masterchain_head(self.client.masterchain_info())
+        safe_head = max(1, head_seqno - self.config.confirmation_lag)
+        cursor = self.store.get_cursor()
+
+        if start_seqno is not None and cursor is None:
+            if start_seqno < 1:
+                raise ValueError("start_seqno must be >= 1")
+            first_seqno = start_seqno
+        elif cursor is not None:
+            first_seqno = cursor.last_mc_seqno + 1
+        else:
+            first_seqno = safe_head
+
+        if first_seqno > safe_head:
+            return []
+
+        end_seqno = min(safe_head, first_seqno + self.config.max_blocks_per_tick - 1)
+        reports: list[BlockScanReport] = []
+        for seqno in range(first_seqno, end_seqno + 1):
+            if stop_event is not None and stop_event.is_set():
+                break
+            is_live_head = seqno == head_seqno
+            # Immutable finalized blocks exceeding pagination ceiling will never shrink, so
+            # advance cursor after logging an explicit error instead of deadlocking live watch.
+            report = self.scan_block(
+                seqno,
+                root_hash=head_root_hash if is_live_head else None,
+                gen_utime=head_utime if is_live_head else None,
+                update_cursor=True,
+                allow_truncated_cursor_advance=True,
+            )
+            if report.truncated:
+                logger.error(
+                    "Finalized block %s exceeded trace pagination ceiling (%s traces scanned); "
+                    "cursor advanced to prevent livelock",
+                    seqno,
+                    report.traces_scanned,
+                )
+            reports.append(report)
+            if not report.cursor_advanced:
+                break
+        return reports
+
+    def watch_forever(
+        self,
+        *,
+        start_seqno: int | None = None,
+        stop_event: threading.Event | None = None,
+    ) -> None:
+        """Continuously monitor new masterchain blocks until SIGINT, SIGTERM, or `stop_event`."""
+        if start_seqno is not None and start_seqno < 1:
+            raise ValueError("start_seqno must be >= 1")
+        event = stop_event or threading.Event()
+        is_main = threading.current_thread() is threading.main_thread()
+        prev_int = prev_term = None
+
+        if is_main:
+            def _handle_stop(_signum: int, _frame: object) -> None:
+                # Async-signal-safe: only set the Event, never log or write I/O here.
+                event.set()
+
+            prev_int = signal.signal(signal.SIGINT, _handle_stop)
+            prev_term = signal.signal(signal.SIGTERM, _handle_stop)
+
+        prev_client_stop = self.client.set_stop_event(event)
+        try:
+            first_tick = True
+            while not event.is_set():
+                try:
+                    reports = self.watch_once(
+                        start_seqno=start_seqno if first_tick else None,
+                        stop_event=event,
+                    )
+                    first_tick = False
+                except (ToncenterError, ValueError) as exc:
+                    logger.warning("Transient read/parse error (cursor preserved, will retry): %s", exc)
+                    reports = []
+                if event.is_set():
+                    break
+                # Always pause when no cursor progress was made to prevent zero-sleep livelocks.
+                if not reports or not any(r.cursor_advanced for r in reports):
+                    if stop_event is None and self._sleep is not time.sleep:
+                        self._sleep(self.config.poll_interval_seconds)
+                    else:
+                        event.wait(self.config.poll_interval_seconds)
+        finally:
+            self.client.set_stop_event(prev_client_stop)
+            if is_main and prev_int is not None and prev_term is not None:
+                signal.signal(signal.SIGINT, prev_int)
+                signal.signal(signal.SIGTERM, prev_term)
+            if event.is_set():
+                logger.info("Scanner watch loop stopped cleanly.")
+
+    def _safe_explain(self, scored: ScoredFinding) -> str:
+        """Run configured explainer, falling back deterministically on any error."""
+        try:
+            text = self.explainer.explain(scored)
+            if isinstance(text, str) and text.strip():
+                return text
+        except Exception:
+            logger.exception(
+                "Explainer %s failed for %s; falling back to deterministic explainer",
+                getattr(self.explainer, "name", "unknown"),
+                scored.finding.fingerprint,
+            )
+        return self._fallback_explainer.explain(scored)
+
+    def _finalize_findings(
+        self,
+        *,
+        mc_seqno: int | None,
+        traces_scanned: int,
+        raw_findings: Sequence[Finding],
+        detector_errors: Sequence[DetectorErrorRecord],
+        truncated: bool,
+        watched_addresses: set[str],
+    ) -> BlockScanReport:
+        scored_list: list[ScoredFinding] = []
+        new_count = 0
+        alerts_emitted = 0
+        sink_errors: list[str] = []
+
+        for finding in raw_findings:
+            scored = self.scorer.score(finding, watched_addresses=watched_addresses)
+            is_new = self.store.save_finding(scored)
+            if is_new:
+                new_count += 1
+
+            meets_min = scored.severity.meets(self.config.min_severity)
+            unsent_sinks = (
+                [s for s in self.sinks if not self.store.was_alert_sent(finding.fingerprint, s.name)]
+                if meets_min
+                else []
+            )
+
+            # Only invoke potentially slow/quota-limited explainers for findings actually emitted
+            # (or newly saved above threshold), and NEVER let an explainer mutate score/severity.
+            if unsent_sinks:
+                explanation = self._safe_explain(scored)
+                scored = replace(scored, explanation=explanation)
+                if is_new:
+                    self.store.update_finding_payload(scored)
+            elif is_new:
+                explanation = self._fallback_explainer.explain(scored)
+                scored = replace(scored, explanation=explanation)
+                self.store.update_finding_payload(scored)
+
+            scored_list.append(scored)
+
+            for sink in unsent_sinks:
+                try:
+                    sink.emit(scored)
+                except Exception as exc:
+                    err_text = f"{sink.name}: {type(exc).__name__}: {exc}"
+                    logger.exception("Alert sink %s failed for %s", sink.name, finding.fingerprint)
+                    self.store.record_alert(
+                        finding.fingerprint, sink.name, status="failed", error=err_text
+                    )
+                    sink_errors.append(err_text)
+                else:
+                    self.store.record_alert(finding.fingerprint, sink.name, status="sent")
+                    alerts_emitted += 1
+
+        return BlockScanReport(
+            mc_seqno=mc_seqno,
+            traces_scanned=traces_scanned,
+            findings=tuple(scored_list),
+            new_findings=new_count,
+            alerts_emitted=alerts_emitted,
+            truncated=truncated,
+            detector_errors=tuple(detector_errors),
+            sink_errors=tuple(sink_errors),
+        )
+
+
+def _scored_from_payload(payload: dict[str, Any]) -> ScoredFinding | None:
+    """Reconstruct a ScoredFinding from a persisted SQLite payload for outbox retries."""
+    try:
+        finding = Finding(
+            detector_id=str(payload["detector_id"]),
+            detector_kind=DetectorKind(str(payload["detector_kind"])),
+            rule_code=str(payload["rule_code"]),
+            title=str(payload["title"]),
+            summary=str(payload["summary"]),
+            confidence=float(payload["confidence"]),
+            mc_seqno=payload.get("mc_seqno"),
+            trace_id=payload.get("trace_id"),
+            tx_hashes=tuple(payload.get("tx_hashes") or ()),
+            affected_addresses=tuple(
+                a["raw"] if isinstance(a, dict) else str(a)
+                for a in (payload.get("affected_addresses") or ())
+            ),
+            attacker_addresses=tuple(
+                a["raw"] if isinstance(a, dict) else str(a)
+                for a in (payload.get("attacker_addresses") or ())
+            ),
+            victim_addresses=tuple(
+                a["raw"] if isinstance(a, dict) else str(a)
+                for a in (payload.get("victim_addresses") or ())
+            ),
+            loss_nano=int(payload.get("loss_nano") or 0),
+            evidence=dict(payload.get("evidence") or {}),
+            untrusted_text=dict(payload.get("untrusted_text") or {}),
+            fingerprint=str(payload["fingerprint"]),
+        )
+        return ScoredFinding(
+            finding=finding,
+            score=int(payload["score"]),
+            severity=Severity(str(payload["severity"])),
+            score_breakdown={
+                str(k): int(v) for k, v in (payload.get("score_breakdown") or {}).items()
+            },
+            explanation=payload.get("explanation"),
+        )
+    except (KeyError, TypeError, ValueError):
+        return None

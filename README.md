@@ -1,0 +1,136 @@
+# trapwatch-ton
+
+**Open-source, strictly read-only real-time TON blockchain threat, honeypot, and exploit scanner.**
+
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Read-Only Chain](https://img.shields.io/badge/blockchain-strictly%20read--only-brightgreen.svg)](#security--design-principles)
+
+---
+
+## Why trapwatch-ton?
+
+TON's asynchronous actor model and open-source contract templates (marketplace sales, auctions, escrow, jettons) make it easy for attackers to deploy lookalike traps: phantom NFT listings without escrow custody (`exit=216`), hidden Teleitem auction locks (`exit=214`), fake marketplace clones, custom jetton honeypots, NFT transfer traps, comment phishing, and wallet drainers.
+
+`trapwatch-ton` monitors TON masterchain blocks and execution traces continuously using **two complementary detection contours**:
+
+1. **Signature & Storage BoC Detectors** — verify known exploit patterns and inspect raw contract storage BoCs (`pytoniq-core`) against human-verified registries (`code_hash`, marketplace fee wallets, factories, trusted token masters) rather than trusting open-source bytecode or UI labels.
+2. **Behavioral Anomaly Detectors** — catch **unknown and zero-day exploits** by checking universal TVM/value invariants across any trace (e.g. buyer lost TON after a child execution failure/bounce, multi-asset wallet drain in a single trace, deployer/dust bursts, and funding-graph links to known attacker clusters).
+
+Core architectural rule: **deterministic Python fetches, decodes, proves, and scores; optional LLM explainers only summarize verified JSON facts.**
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    TON["TON Mainnet<br/>(Toncenter v3 Free Tier)"] --> Ingest["Block & Trace<br/>Ingestion Engine"]
+    Ingest --> Parser["Pure Trace &<br/>Account Parser"]
+    Parser --> Context["ScanContext<br/>(Lazy Batched BoC Loader)"]
+    Registry["Verified Registries<br/>(codes, markets, tokens, clusters)"] --> Context
+    Context --> Sig["Signature Detectors<br/>(BoC & Known Exploits)"]
+    Context --> Anom["Behavioral Anomalies<br/>(Unknown Exploits)"]
+    Sig --> Emu["Optional Selective<br/>TVM Emulator Hook"]
+    Anom --> Emu
+    Emu --> Score["Deterministic<br/>Scoring Engine (0-100)"]
+    Score --> Store[("SQLite WAL Store<br/>Cursor, Dedup, Graph")]
+    Store --> Explain["Deterministic / Optional<br/>LLM Explainer"]
+    Explain --> Sinks["Alert Sinks<br/>(Console, JSONL, Telegram)"]
+```
+
+---
+
+## Quick Start
+
+### 1. Install
+Requires **Python 3.11+**.
+
+```bash
+git clone https://github.com/goufon/trapwatch-ton.git
+cd trapwatch-ton
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+### 2. Configure Environment
+```bash
+cp .env.example .env
+```
+
+- `TONCENTER_API_KEY` — optional free Toncenter v3 API key (10 req/s; works at 1 req/s without a key).
+- Zero private keys, zero seed phrases, zero paid APIs required.
+
+### 3. Run Locally
+```bash
+# Inspect scanner state, cursor, and registered detectors
+trapwatch status
+trapwatch detectors
+
+# Scan a specific masterchain block
+trapwatch scan-block 45000000
+
+# Inspect a specific trace or transaction hash
+trapwatch check-trace <TRACE_OR_TX_HASH>
+
+# Inspect a contract against verified registries
+trapwatch check-contract <TON_ADDRESS>
+
+# Run continuous live block monitoring (Ctrl+C for graceful checkpoint shutdown)
+trapwatch watch --once
+```
+
+---
+
+## Security & Design Principles
+
+- **Strictly Read-Only:** zero wallet keys, zero signing, zero on-chain broadcasting.
+- **Idempotent & Crash-Safe:** SQLite WAL mode with atomic masterchain cursor checkpointing and SHA-256 finding deduplication (`fingerprint`).
+- **Deterministic Math & Ratings:** all TON amounts use exact integer nanoTON arithmetic; risk scores (`0–100`) and severities are computed deterministically with an explicit score breakdown.
+- **Untrusted On-Chain Text Quarantine:** comments, NFT names, descriptions, and domains are sanitized and quarantined to neutralize prompt injection and invisible Unicode tricks.
+- **Never "Safe" Guarantees:** outputs report concrete on-chain risk signals and evidence hashes — never a blanket safety certification.
+
+See [SECURITY.md](SECURITY.md) for the full threat model and private vulnerability reporting.
+
+---
+
+## Verification
+
+```bash
+# Offline unit tests
+.venv/bin/pytest
+
+# Static lint & security checks
+.venv/bin/ruff check src tests scripts
+
+# Repository hygiene & secret guard
+.venv/bin/python scripts/check_repo_hygiene.py
+```
+
+---
+
+## Project Layout
+
+- `src/trapwatch_ton/ton/` — TON address validation/formatting, hardened Toncenter v3 HTTP client, untrusted text quarantine.
+- `src/trapwatch_ton/chain/` — pure Toncenter v3 trace & account-state parsers.
+- `src/trapwatch_ton/decoders/` — pure TVM storage BoC decoders.
+- `src/trapwatch_ton/registry/` — human-verified registries (`contract_codes.json`, `marketplaces.json`, `trusted_tokens.json`, `attacker_clusters.json`).
+- `src/trapwatch_ton/detectors/` — pluggable `signatures/` and `anomalies/` detector framework.
+- `src/trapwatch_ton/emulator/` — optional selective TVM emulation hook.
+- `src/trapwatch_ton/scoring/` — deterministic severity & score engine (`0–100`).
+- `src/trapwatch_ton/storage/` — crash-safe SQLite WAL store (cursor, findings dedup, watched actor graph, alert delivery log).
+- `src/trapwatch_ton/explainer/` — deterministic explainer and future optional free-tier LLM hook.
+- `src/trapwatch_ton/sinks/` — pluggable alert sinks (`console`, `jsonl`, future `telegram`).
+- `src/trapwatch_ton/pipeline/` — block-scanning orchestration loop with graceful shutdown.
+- `scripts/check_repo_hygiene.py` — offline secret and hygiene scanner.
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch conventions, Conventional Commits, verification checklists, and rules for adding verified registry entries or detectors.
+
+## License
+
+[MIT](LICENSE)

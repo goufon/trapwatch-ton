@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "trapwatch-ton"
+version = "0.1.0"
+description = "Open-source, strictly read-only real-time TON blockchain threat, honeypot, and exploit scanner"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "goufon" }]
+keywords = ["ton", "blockchain", "security", "honeypot", "scanner", "tvm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+dependencies = [
+    "certifi>=2024.0.0",
+    "httpx>=0.28.1,<0.30",
+    "pytoniq-core>=0.2.1,<0.3",
+    "python-dotenv>=1.0.0,<2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pip-audit>=2.8,<3",
+    "pytest>=8.3,<10",
+    "ruff>=0.8,<1",
+]
+
+[project.scripts]
+trapwatch = "trapwatch_ton.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/goufon/trapwatch-ton"
+Repository = "https://github.com/goufon/trapwatch-ton"
+Issues = "https://github.com/goufon/trapwatch-ton/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/trapwatch_ton"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "I", "UP", "S"]
+ignore = ["E501", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"scripts/check_repo_hygiene.py" = ["S603", "S607"]

@@ -1,0 +1,149 @@
+{
+  "_about": "Verified TON contract code hashes. Code hash identifies which program runs, never who owns or operates the contract.",
+  "codes": [
+    {
+      "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+      "type": "fixprice_sale",
+      "family": "Getgems (open-source)",
+      "name": "NftFixPriceSale",
+      "version": "v4r1",
+      "confirmed": true,
+      "source": "github.com/getgems-io/nft-contracts (NftFixPriceSaleV4R1CodeBoc)"
+    },
+    {
+      "code_hash": "JCIfpXHlQuBVx3vt/b9SfHr0YM/cfzRMRQeHtM+h600=",
+      "type": "fixprice_sale",
+      "family": "Getgems (open-source)",
+      "name": "NftFixPriceSale",
+      "version": "v3r3",
+      "confirmed": true,
+      "source": "github.com/getgems-io/nft-contracts (NftFixPriceSaleV3R3CodeBoc)"
+    },
+    {
+      "code_hash": "3rU7bFdlwebNI4v0e8XoO6WWvcwEsLhM1Qqx5HSgjzE=",
+      "type": "fixprice_sale",
+      "family": "Getgems (open-source)",
+      "name": "NftFixPriceSale",
+      "version": "v3r2",
+      "confirmed": true,
+      "source": "github.com/getgems-io/nft-contracts (NftFixPriceSaleV3R2CodeBoc)"
+    },
+    {
+      "code_hash": "MgUN+sRPZIZrzIbyzZ4TBf6dyts5WcACI3z7CQLUQyM=",
+      "type": "fixprice_sale",
+      "family": "Getgems (open-source)",
+      "name": "NftFixPriceSale",
+      "version": "v3",
+      "confirmed": true,
+      "source": "github.com/getgems-io/nft-contracts (NftFixPriceSaleV3CodeBoc)"
+    },
+    {
+      "code_hash": "gnj0xSM95vvtyWmvUZNEp6m//FRIVtuphqlcC8+Fcck=",
+      "type": "fixprice_sale",
+      "family": "Getgems (open-source)",
+      "name": "NftFixPriceSale",
+      "version": "v2",
+      "confirmed": true,
+      "source": "github.com/getgems-io/nft-contracts (NftFixPriceSaleV2CodeBoc)"
+    },
+    {
+      "code_hash": "8k0Y8Bj2bsonmo84WeXCgQ2xUkCsKnQpJf/2jWVCtJA=",
+      "type": "fixprice_sale",
+      "family": "Fragment (Telegram Gifts)",
+      "name": "NftFixedSale",
+      "version": "gift_v1",
+      "confirmed": true,
+      "source": "Verified on mainnet Telegram Gifts fixed-price sales (op 0x474d0001 / 0x474d0002)"
+    },
+    {
+      "code_hash": "zlp4U06qps7tja/UhtB262CpsNbb+1Nnb2YmScBomVY=",
+      "type": "auction",
+      "family": "Getgems (open-source)",
+      "name": "NftAuction",
+      "version": "v4r1",
+      "confirmed": true,
+      "source": "github.com/getgems-io/nft-contracts (NftAuctionV4R1CodeBoc)"
+    },
+    {
+      "code_hash": "u29ireD+stefqzuK6/CTCvmFU99gCTsgJ/Covxab/Ow=",
+      "type": "auction",
+      "family": "Getgems (open-source)",
+      "name": "NftAuction",
+      "version": "v3r3",
+      "confirmed": true,
+      "source": "github.com/getgems-io/nft-contracts (NftAuctionV3R3CodeBoc)"
+    },
+    {
+      "code_hash": "DTKSis21YPsLY45Mw0XpZIYN4ma+C74c/dkZTfCay2Q=",
+      "type": "bundle_sale",
+      "family": "Marketapp",
+      "name": "NftBundleSale",
+      "version": "v1",
+      "confirmed": true,
+      "source": "Verified on mainnet Marketapp bundle sale contracts"
+    },
+    {
+      "code_hash": "MNzX1bb89ZaMJ5Hh4xrXMvJnLymG4daXDrA8yiLSMlE=",
+      "type": "telemint",
+      "family": "Fragment (Telegram / telemint)",
+      "name": "Teleitem",
+      "version": "gifts_v1",
+      "confirmed": true,
+      "source": "github.com/TelegramMessenger/telemint (Telegram Gifts v1)"
+    },
+    {
+      "code_hash": "i3EeaAlnLAM13GHR2h3MQFnJcySK9we9WGJFCF6nCzI=",
+      "type": "telemint",
+      "family": "Fragment (Telegram / telemint)",
+      "name": "Teleitem",
+      "version": "gifts_v2",
+      "confirmed": true,
+      "source": "github.com/TelegramMessenger/telemint (Telegram Gifts v2)"
+    },
+    {
+      "code_hash": "p6Jhak1jmgdsL2fnzOBCP9Khwu5VCtZRwe2hbuE7yso=",
+      "type": "telemint",
+      "family": "Fragment (Telegram / telemint)",
+      "name": "Teleitem",
+      "version": "usernames",
+      "confirmed": true,
+      "source": "github.com/TelegramMessenger/telemint (Telegram Usernames)"
+    },
+    {
+      "code_hash": "WwkpkWUPvEizKIsIrMdneyLkwl1IRYxW0qF/I+gGtrQ=",
+      "type": "telemint",
+      "family": "Fragment (Telegram / telemint)",
+      "name": "Teleitem",
+      "version": "numbers",
+      "confirmed": true,
+      "source": "github.com/TelegramMessenger/telemint (Anonymous Telegram Numbers)"
+    },
+    {
+      "code_hash": "2PV6xv24FhchV6oJiBjM98mIPv0qbo4mmbBINGG3x+o=",
+      "type": "escrow",
+      "family": "Mena (open-source)",
+      "name": "SwapEscrowV2",
+      "version": "2.0.0-beta",
+      "confirmed": true,
+      "source": "github.com/menabarter/contract"
+    },
+    {
+      "code_hash": "QfeIL+REUUfaxJB/9q62DDLE96X0O/5TV0M8GNQUGNM=",
+      "type": "escrow",
+      "family": "Mena (open-source)",
+      "name": "SwapEscrow",
+      "version": "2.0.0-stage2",
+      "confirmed": true,
+      "source": "github.com/menabarter/contract"
+    },
+    {
+      "code_hash": "UWTXTraJ/n8BJATrkxtgKlrYB8j+ExMWJxO/nw6RPSY=",
+      "type": "escrow",
+      "family": "Mena (open-source)",
+      "name": "SwapEscrowNosup",
+      "version": "1.0.0-beta",
+      "confirmed": true,
+      "source": "github.com/menabarter/contract"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "_about": "Verified public mainnet attacker clusters with on-chain exploit evidence. Used as initial seed for watched_actors taint tracking.",
+  "clusters": [
+    {
+      "cluster_id": "ton-nft-honeypot-2026-12",
+      "description": "Mainnet NFT honeypot cluster deploying phantom v4r1/gift_v1 listings (exit=216) and hidden Teleitem auction locks (exit=214).",
+      "actors": [
+        {
+          "address": "0:a87597fd1703ee3960c66d8e6e10c13dcf45d6ac228f55c23e8db7e8da6fff58",
+          "user_friendly": "UQCodZf9FwPuOWDGbY5uEME9z0XWrCKPVcI-jbfo2m__WPG9",
+          "role": "attacker_wallet",
+          "notes": "Phantom v4r1 NFT honeypot seller wallet"
+        },
+        {
+          "address": "0:44fb07d2e296793f4d7b3167efc6eb199ab5b7f70c8b318d8ed063e2a82fe2f8",
+          "user_friendly": "EQBE-wfS4pZ5P017MWfvxusZmrW39wyLMY2O0GPiqC_i-H9t",
+          "role": "deployer",
+          "notes": "Highload deployer creating phantom v4r1 sale contracts without NFT escrow"
+        },
+        {
+          "address": "0:355c6db739b9aa5d48f994348fd30958a7239e08779902ce22596df59e1df521",
+          "user_friendly": "UQA1XG23ObmqXUj5lDSP0wlYpyOeCHeZAs4iWW31nh31Icz0",
+          "role": "attacker_wallet",
+          "notes": "Deployed hidden Teleitem auction lock (exit=214) and phantom gift_v1 traps"
+        },
+        {
+          "address": "0:fc2a36f7df6290804aff2991328eeed30bcabad1bdc6c2596a520768025f8ea3",
+          "user_friendly": "UQD8Kjb332KQgEr_KZEyju7TC8q60b3GwllqUgdoAl-Oo6_8",
+          "role": "funder",
+          "notes": "Observed funding hub linked to attacker wallets"
+        },
+        {
+          "address": "0:bf881e14747169ea3d07c1ab7cd7af0a3aa3d150075e13c635e8844263a64c53",
+          "user_friendly": "UQC_iB4UdHFp6j0Hwat8168KOqPRUAdeE8Y16IRCY6ZMU4iV",
+          "role": "funder",
+          "notes": "Funded gift_v1 honeypot wallet"
+        },
+        {
+          "address": "0:e82002ac2d48d01e5f66c2afc7815bb59771584798902c53f169ec9212a4c6a6",
+          "user_friendly": "UQDoIAKsLUjQHl9mwq_HgVu1l3FYR5iQLFPxaeySEqTGpqYX",
+          "role": "funder",
+          "notes": "Transferred initial gas and NFTs to attacker wallets"
+        }
+      ]
+    }
+  ]
+}
