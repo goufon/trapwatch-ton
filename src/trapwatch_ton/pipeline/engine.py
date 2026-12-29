@@ -30,7 +30,7 @@ from trapwatch_ton.explainer.base import DeterministicExplainer, Explainer
 from trapwatch_ton.models import AccountSnapshot, BlockBatch, DetectorKind, Finding, ScoredFinding, Severity
 from trapwatch_ton.registry.loader import VerifiedRegistry
 from trapwatch_ton.scoring.engine import ScoringEngine
-from trapwatch_ton.sinks.base import AlertSink
+from trapwatch_ton.sinks.base import AlertSink, DeliveryReceipt
 from trapwatch_ton.storage.sqlite import SQLiteStore
 from trapwatch_ton.ton.address import normalize, to_friendly
 from trapwatch_ton.ton.client import ToncenterClient, ToncenterError
@@ -222,6 +222,9 @@ class ScannerEngine:
 
     def process_block_batch(self, block: BlockBatch) -> BlockScanReport:
         """Run detectors over an already-parsed BlockBatch (also ideal for offline golden tests)."""
+        reset_budget = getattr(self.emulator, "reset_block_budget", None)
+        if callable(reset_budget):
+            reset_budget()
         mutated = {tx.account for tr in block.traces for tx in tr.transactions.values()}
         self._account_cache.invalidate(mutated)
         for addr in mutated:
@@ -308,8 +311,10 @@ class ScannerEngine:
                     continue
                 if scored.explanation is None:
                     scored = replace(scored, explanation=self._safe_explain(scored))
+                    # Persist explanation before emitting so moderator approval publishes identical text
+                    self.store.update_finding_payload(scored)
                 try:
-                    sink.emit(scored)
+                    receipt = sink.emit(scored)
                 except Exception as exc:
                     err_text = f"{sink.name}: {type(exc).__name__}: {exc}"
                     logger.warning("Alert retry failed for %s on %s: %s", scored.finding.fingerprint, sink.name, err_text)
@@ -317,7 +322,15 @@ class ScannerEngine:
                         scored.finding.fingerprint, sink.name, status="failed", error=err_text
                     )
                 else:
-                    self.store.record_alert(scored.finding.fingerprint, sink.name, status="sent")
+                    ext_id = receipt.external_id if isinstance(receipt, DeliveryReceipt) else None
+                    mod_st = receipt.moderation_status if isinstance(receipt, DeliveryReceipt) else None
+                    self.store.record_alert(
+                        scored.finding.fingerprint,
+                        sink.name,
+                        status="sent",
+                        external_id=ext_id,
+                        moderation_status=mod_st,
+                    )
                     retried_ok += 1
         return retried_ok
 
@@ -663,13 +676,12 @@ class ScannerEngine:
                 else []
             )
 
-            # Only invoke potentially slow/quota-limited explainers for findings actually emitted
-            # (or newly saved above threshold), and NEVER let an explainer mutate score/severity.
+            # Always persist freshly generated explanations BEFORE emitting to sinks so
+            # human-in-the-loop moderators approve and publish the exact same text.
             if unsent_sinks:
                 explanation = self._safe_explain(scored)
                 scored = replace(scored, explanation=explanation)
-                if is_new:
-                    self.store.update_finding_payload(scored)
+                self.store.update_finding_payload(scored)
             elif is_new:
                 explanation = self._fallback_explainer.explain(scored)
                 scored = replace(scored, explanation=explanation)
@@ -679,7 +691,7 @@ class ScannerEngine:
 
             for sink in unsent_sinks:
                 try:
-                    sink.emit(scored)
+                    receipt = sink.emit(scored)
                 except Exception as exc:
                     err_text = f"{sink.name}: {type(exc).__name__}: {exc}"
                     logger.exception("Alert sink %s failed for %s", sink.name, finding.fingerprint)
@@ -688,7 +700,15 @@ class ScannerEngine:
                     )
                     sink_errors.append(err_text)
                 else:
-                    self.store.record_alert(finding.fingerprint, sink.name, status="sent")
+                    ext_id = receipt.external_id if isinstance(receipt, DeliveryReceipt) else None
+                    mod_st = receipt.moderation_status if isinstance(receipt, DeliveryReceipt) else None
+                    self.store.record_alert(
+                        finding.fingerprint,
+                        sink.name,
+                        status="sent",
+                        external_id=ext_id,
+                        moderation_status=mod_st,
+                    )
                     alerts_emitted += 1
 
         return BlockScanReport(

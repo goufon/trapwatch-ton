@@ -44,7 +44,7 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str], set[str]]] = [
     (
         "secret_assignment",
         re.compile(
-            r"\b(?:TONCENTER|GROQ|OPENROUTER|NVIDIA|ANTHROPIC|OPENAI|TONAPI)_API_KEY"
+            r"\b(?:TONCENTER|GROQ|OPENROUTER|NVIDIA|GEMINI|ANTHROPIC|OPENAI|TONAPI|TRAPWATCH_LLM)_API_KEY"
             r"\s*=\s*['\"]?[A-Za-z0-9_./+=-]{20,}"
         ),
         set(),
@@ -52,7 +52,7 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str], set[str]]] = [
     (
         "api_key_header_or_query",
         re.compile(
-            r"(?:\bX-API-Key\s*:\s*|[?&]api_key=)['\"]?[A-Za-z0-9_./+=-]{20,}",
+            r"(?:\bX-API-Key\s*:\s*|\bAuthorization\s*:\s*Bearer\s+|[?&]api_key=)['\"]?[A-Za-z0-9_./+=-]{20,}",
             re.I,
         ),
         set(),
@@ -60,7 +60,7 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str], set[str]]] = [
     (
         "wallet_or_bot_secret",
         re.compile(
-            r"\b(?:TELEGRAM_BOT_TOKEN|TON_MNEMONIC|WALLET_MNEMONIC|SEED_PHRASE|TON_PRIVATE_KEY)"
+            r"\b(?:TRAPWATCH_TELEGRAM_BOT_TOKEN|TELEGRAM_BOT_TOKEN|TON_MNEMONIC|WALLET_MNEMONIC|SEED_PHRASE|TON_PRIVATE_KEY)"
             r"\s*=\s*['\"]?[A-Za-z0-9_:\s./+=-]{20,}"
         ),
         set(),

@@ -811,3 +811,227 @@ class SQLiteStore:
                     """,
                     (fingerprint, sink_name, status, external_id, moderation_status, error, utc_now_iso()),
                 )
+
+    # --- Stage 4: Finding lookup & atomic pre-moderation state transitions ---
+
+    def get_finding(self, fingerprint: str) -> dict[str, Any] | None:
+        """Fetch a single persisted finding by exact SHA-256 fingerprint."""
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT payload_json, first_seen_at, status FROM findings WHERE fingerprint = ?",
+                (fingerprint.strip().lower(),),
+            ).fetchone()
+        if row is None:
+            return None
+        item = json.loads(row["payload_json"])
+        item["first_seen_at"] = row["first_seen_at"]
+        item["status"] = row["status"]
+        return item
+
+    def get_finding_by_prefix(self, fp_prefix: str) -> dict[str, Any] | None:
+        """Resolve a finding uniquely by hex prefix using an indexed B-tree range scan."""
+        cleaned = fp_prefix.strip().lower()
+        if len(cleaned) < 8 or not all(ch in "0123456789abcdef" for ch in cleaned):
+            return None
+        # Compute exclusive upper bound for ASCII-lowercase hex prefix range scan on PRIMARY KEY
+        upper_bound = _hex_prefix_upper_bound(cleaned)
+        with self._lock:
+            if upper_bound is not None:
+                rows = self._conn.execute(
+                    "SELECT payload_json, first_seen_at, status FROM findings "
+                    "WHERE fingerprint >= ? AND fingerprint < ? LIMIT 2",
+                    (cleaned, upper_bound),
+                ).fetchall()
+            else:
+                rows = self._conn.execute(
+                    "SELECT payload_json, first_seen_at, status FROM findings "
+                    "WHERE fingerprint >= ? LIMIT 2",
+                    (cleaned,),
+                ).fetchall()
+        if len(rows) != 1:
+            return None
+        item = json.loads(rows[0]["payload_json"])
+        item["first_seen_at"] = rows[0]["first_seen_at"]
+        item["status"] = rows[0]["status"]
+        return item
+
+    def get_alert_moderation_state(
+        self, fingerprint: str, sink_name: str
+    ) -> dict[str, Any] | None:
+        """Return the delivered alert_log row for `(fingerprint, sink_name)`."""
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT id, fingerprint, sink_name, status, external_id, moderation_status, created_at "
+                "FROM alert_log WHERE fingerprint = ? AND sink_name = ? AND status = 'sent'",
+                (fingerprint, sink_name),
+            ).fetchone()
+        return dict(row) if row is not None else None
+
+    def claim_alert_for_moderation(
+        self,
+        fingerprint: str,
+        sink_name: str,
+        *,
+        target_status: str,
+    ) -> bool:
+        """Atomically claim a `pending` alert (CAS) to prevent double-click duplicate publishing."""
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                """
+                UPDATE alert_log
+                SET moderation_status = ?
+                WHERE fingerprint = ?
+                  AND sink_name = ?
+                  AND status = 'sent'
+                  AND moderation_status = 'pending'
+                """,
+                (target_status, fingerprint, sink_name),
+            )
+            return cur.rowcount == 1
+
+    def transition_pending_alert_moderation(
+        self,
+        fingerprint: str,
+        sink_name: str,
+        *,
+        moderation_status: str,
+        finding_status: str,
+    ) -> bool:
+        """Atomically claim `pending` alert and update `findings.status` in one transaction."""
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                """
+                UPDATE alert_log
+                SET moderation_status = ?
+                WHERE fingerprint = ?
+                  AND sink_name = ?
+                  AND status = 'sent'
+                  AND moderation_status = 'pending'
+                """,
+                (moderation_status, fingerprint, sink_name),
+            )
+            if cur.rowcount != 1:
+                return False
+            self._conn.execute(
+                "UPDATE findings SET status = ? WHERE fingerprint = ?",
+                (finding_status, fingerprint),
+            )
+            return True
+
+    def finalize_alert_moderation(
+        self,
+        fingerprint: str,
+        sink_name: str,
+        *,
+        moderation_status: str,
+        finding_status: str,
+        external_id: str | None = None,
+        require_current_status: str | None = None,
+    ) -> bool:
+        """Atomically persist final moderation state across both `alert_log` and `findings`."""
+        with self._lock, self._conn:
+            status_clause = " AND moderation_status = ?" if require_current_status is not None else ""
+            if external_id is not None:
+                params: list[Any] = [moderation_status, external_id, fingerprint, sink_name]
+                if require_current_status is not None:
+                    params.append(require_current_status)
+                cur = self._conn.execute(
+                    f"""
+                    UPDATE alert_log
+                    SET moderation_status = ?, external_id = ?
+                    WHERE fingerprint = ? AND sink_name = ? AND status = 'sent'{status_clause}
+                    """,  # noqa: S608
+                    params,
+                )
+            else:
+                params = [moderation_status, fingerprint, sink_name]
+                if require_current_status is not None:
+                    params.append(require_current_status)
+                cur = self._conn.execute(
+                    f"""
+                    UPDATE alert_log
+                    SET moderation_status = ?
+                    WHERE fingerprint = ? AND sink_name = ? AND status = 'sent'{status_clause}
+                    """,  # noqa: S608
+                    params,
+                )
+            if cur.rowcount != 1:
+                return False
+            self._conn.execute(
+                "UPDATE findings SET status = ? WHERE fingerprint = ?",
+                (finding_status, fingerprint),
+            )
+            return True
+
+    def revert_alert_moderation_pending(self, fingerprint: str, sink_name: str) -> None:
+        """Revert an in-progress `publishing` claim back to `pending` after a transient error."""
+        with self._lock, self._conn:
+            self._conn.execute(
+                """
+                UPDATE alert_log
+                SET moderation_status = 'pending'
+                WHERE fingerprint = ?
+                  AND sink_name = ?
+                  AND status = 'sent'
+                  AND moderation_status = 'publishing'
+                """,
+                (fingerprint, sink_name),
+            )
+
+    def recover_stuck_publishing_alerts(
+        self, sink_name: str = "telegram_moderation"
+    ) -> int:
+        """Recover any alerts left in `publishing` state after an unexpected process crash."""
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                """
+                UPDATE alert_log
+                SET moderation_status = 'pending'
+                WHERE sink_name = ?
+                  AND status = 'sent'
+                  AND moderation_status = 'publishing'
+                """,
+                (sink_name,),
+            )
+            return int(cur.rowcount)
+
+    def list_pending_moderations(
+        self,
+        sink_name: str = "telegram_moderation",
+        *,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        """List pending pre-moderation alerts awaiting human approval."""
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT a.fingerprint, a.external_id, a.moderation_status, a.created_at,
+                       f.severity, f.score, f.rule_code, f.payload_json
+                FROM alert_log a
+                JOIN findings f ON f.fingerprint = a.fingerprint
+                WHERE a.sink_name = ?
+                  AND a.status = 'sent'
+                  AND a.moderation_status = 'pending'
+                ORDER BY a.id ASC
+                LIMIT ?
+                """,
+                (sink_name, max(1, int(limit))),
+            ).fetchall()
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            item = json.loads(r["payload_json"])
+            item["alert_external_id"] = r["external_id"]
+            item["moderation_status"] = r["moderation_status"]
+            out.append(item)
+        return out
+
+
+def _hex_prefix_upper_bound(prefix: str) -> str | None:
+    """Return the smallest string strictly greater than every hex string starting with `prefix`."""
+    chars = list(prefix)
+    for idx in range(len(chars) - 1, -1, -1):
+        val = int(chars[idx], 16)
+        if val < 15:
+            chars[idx] = format(val + 1, "x")
+            return "".join(chars[: idx + 1])
+    return None
