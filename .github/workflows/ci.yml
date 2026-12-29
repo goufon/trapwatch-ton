@@ -51,8 +51,10 @@ jobs:
       - name: Run ruff static checks
         run: ruff check src tests scripts
 
-      - name: Audit installed packages for known CVEs
-        run: pip-audit --strict --skip-editable
+      - name: Audit installed third-party packages for known CVEs
+        run: |
+          python -m pip freeze --all --exclude-editable > "${RUNNER_TEMP}/installed-reqs.txt"
+          pip-audit -r "${RUNNER_TEMP}/installed-reqs.txt" --no-deps --disable-pip --strict
 
   test:
     name: Tests (Python ${{ matrix.python-version }})
