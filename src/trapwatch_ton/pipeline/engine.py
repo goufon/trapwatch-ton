@@ -18,8 +18,11 @@ from trapwatch_ton.chain.parser import (
     parse_trace,
 )
 from trapwatch_ton.config import ScannerConfig
+from trapwatch_ton.decoders.sale_data import SALE_VERSIONS, decode_sale
+from trapwatch_ton.decoders.telemint_data import decode_telemint
 from trapwatch_ton.detectors.base import ScanContext
 from trapwatch_ton.detectors.registry import DetectorErrorRecord, DetectorRegistry
+from trapwatch_ton.detectors.signatures.sale_storage_audit import audit_sale_contract
 from trapwatch_ton.emulator.base import NoopEmulator, TransactionEmulator
 from trapwatch_ton.explainer.base import DeterministicExplainer, Explainer
 from trapwatch_ton.models import AccountSnapshot, BlockBatch, DetectorKind, Finding, ScoredFinding, Severity
@@ -282,8 +285,9 @@ class ScannerEngine:
         return retried_ok
 
     def inspect_contract(self, address: str) -> dict[str, Any]:
-        """Inspect a single TON address against `/accountStates` and verified registries."""
+        """Inspect a single TON address against `/accountStates` and verified registries (uncached)."""
         canonical = normalize(address)
+        self._account_cache.invalidate([canonical])
         raw_map, book = self.client.account_states([canonical], include_boc=True)
         raw_state = raw_map.get(canonical)
         snap = parse_account_snapshot(raw_state, address_book=book) if raw_state else None
@@ -293,6 +297,74 @@ class ScannerEngine:
         attacker_entry = self.registry.lookup_attacker(canonical)
         watched_actor = self.store.get_watched_actor(canonical)
         bounceable = snap.status == "active" if snap is not None else False
+
+        decoded_storage: dict[str, Any] | None = None
+        security_findings: list[dict[str, Any]] = []
+        if snap is not None and snap.data_boc and code_entry is not None:
+            watched = self.store.list_watched_addresses()
+            # Use a fresh uncached loader so live inspect_contract never reads stale TTL cache entries
+            def _fresh_accounts(addresses: Sequence[str]) -> dict[str, AccountSnapshot]:
+                r_map, r_book = self.client.account_states(addresses, include_boc=True)
+                out_map: dict[str, AccountSnapshot] = {}
+                for norm_a, item_a in r_map.items():
+                    s_a = parse_account_snapshot(item_a, address_book=r_book)
+                    if s_a is not None:
+                        out_map[norm_a] = s_a
+                return out_map
+
+            ctx = ScanContext(
+                registry=self.registry,
+                store=self.store,
+                emulator=self.emulator,
+                account_loader=_fresh_accounts,
+                nft_loader=self.client.nft_items,
+                watched_addresses=watched,
+            )
+            if code_entry.contract_type == "fixprice_sale" and code_entry.version in SALE_VERSIONS:
+                sd = decode_sale(snap.data_boc, code_entry.version)
+                if sd is not None:
+                    decoded_storage = {
+                        "kind": "fixprice_sale",
+                        "version": sd.version,
+                        "initialized": sd.initialized,
+                        "active": not sd.complete and snap.status == "active",
+                        "state_raw": sd.state_raw,
+                        "price_nano": sd.nano,
+                        "price_ton": format_ton(sd.nano),
+                        "jettons": dict(sd.jettons),
+                        "jettons_truncated": sd.jettons_truncated,
+                        "fee_percent": str(sd.fee_percent) if sd.fee_percent is not None else None,
+                        "royalty_percent": (
+                            str(sd.royalty_percent) if sd.royalty_percent is not None else None
+                        ),
+                        "nft": sd.nft,
+                        "seller": sd.owner,
+                        "marketplace": sd.marketplace,
+                        "fee_wallet": sd.fee_wallet,
+                        "royalty_address": sd.royalty_address,
+                    }
+                    raw_findings = audit_sale_contract(canonical, snap, ctx)
+                    for rf in raw_findings:
+                        scored = self.scorer.score(rf, watched_addresses=watched)
+                        scored = replace(scored, explanation=self._fallback_explainer.explain(scored))
+                        security_findings.append(scored.to_dict())
+            elif code_entry.contract_type == "telemint":
+                td = decode_telemint(snap.data_boc)
+                if td is not None:
+                    decoded_storage = {
+                        "kind": "telemint",
+                        "initialized": td.initialized,
+                        "collection": td.collection,
+                        "owner": td.owner,
+                        "has_auction": td.has_auction,
+                        "is_buy_now": td.is_buy_now,
+                        "min_bid_nano": td.min_bid_nano,
+                        "last_bid_nano": td.last_bid_nano,
+                        "last_bidder": td.last_bidder,
+                        "end_time": td.end_time,
+                        "royalty_address": td.royalty_address,
+                    }
+
         return {
             "address": canonical,
             "user_friendly": to_friendly(canonical, bounceable=bounceable),
@@ -314,6 +386,8 @@ class ScannerEngine:
                 if code_entry
                 else None
             ),
+            "decoded_storage": decoded_storage,
+            "security_findings": security_findings,
             "verified_marketplace_role": (
                 {"marketplace": market_role[0], "role": market_role[1]} if market_role else None
             ),

@@ -1,0 +1,2674 @@
+{
+  "_about": "Frozen Stage 2 offline golden regression dataset (25 adversarial exploit/trap and benign control cases).",
+  "version": 2,
+  "cases": [
+    {
+      "id": "pos_phantom_v4r1_deploy",
+      "description": "Authentic Getgems v4r1 deployed active without transferring NFT into escrow",
+      "mc_seqno": 50000001,
+      "traces": [
+        {
+          "trace_id": "tr_phantom_v4r1",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_deploy_v4"
+          ],
+          "transactions": {
+            "tx_deploy_v4": {
+              "hash": "tx_deploy_v4",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "10",
+              "now": 1735400000,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhdIdugAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ"
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhdIdugAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "owner_address": "0:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      },
+      "expected_rules": [
+        "phantom_nft_listing"
+      ],
+      "expected_min_severity": "high",
+      "expected_attackers": [
+        "0:1111111111111111111111111111111111111111111111111111111111111111"
+      ]
+    },
+    {
+      "id": "pos_self_marketplace_v4r1",
+      "description": "v4r1 listing where seller controls marketplace admin slot",
+      "mc_seqno": 50000002,
+      "traces": [
+        {
+          "trace_id": "tr_self_mp",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_self_mp"
+          ],
+          "transactions": {
+            "tx_self_mp": {
+              "hash": "tx_self_mp",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "20",
+              "now": 1735400010,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": "te6ccgEBAgEAxwABqUABERERERERERERERERERERERERERERERERERERERERERgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhKgXyAAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ"
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUABERERERERERERERERERERERERERERERERERERERERERgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhKgXyAAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "owner_address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+        }
+      },
+      "expected_rules": [
+        "fake_marketplace_storage"
+      ],
+      "expected_min_severity": "medium",
+      "expected_attackers": [
+        "0:1111111111111111111111111111111111111111111111111111111111111111"
+      ]
+    },
+    {
+      "id": "pos_hidden_teleitem_auction_lock",
+      "description": "Active gift_v1 sale whose Teleitem NFT has an active Fragment auction lock",
+      "mc_seqno": 50000003,
+      "traces": [
+        {
+          "trace_id": "tr_auction_lock",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_gift_lock"
+          ],
+          "transactions": {
+            "tx_gift_lock": {
+              "hash": "tx_gift_lock",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "30",
+              "now": 1735400020,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "8k0Y8Bj2bsonmo84WeXCgQ2xUkCsKnQpJf/2jWVCtJA=",
+                "data_boc": "te6ccgEBAwEAhAABDVBvwjrAABgBAaGAAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIwAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJQb8I6wAAAAAAAAAACqACAEeADR50Dtpoo0MfqDwLjjaYBAqLqNZOrgycywS72hiTfgWAGRA="
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "8k0Y8Bj2bsonmo84WeXCgQ2xUkCsKnQpJf/2jWVCtJA=",
+          "data_boc": "te6ccgEBAwEAhAABDVBvwjrAABgBAaGAAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIwAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJQb8I6wAAAAAAAAAACqACAEeADR50Dtpoo0MfqDwLjjaYBAqLqNZOrgycywS72hiTfgWAGRA=",
+          "last_transaction_lt": "100"
+        },
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "i3EeaAlnLAM13GHR2h3MQFnJcySK9we9WGJFCF6nCzI=",
+          "data_boc": "te6ccgEBCAEA3gACAcABAgCDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwmACqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqwA0OAGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmYAwQHAAIAAgAFBgATKBKgXyADif2YBABhgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKgSoF8gAAKAAACWAAAHCEABLAAUAZIANHnQO2mijQx+oPAuONpgECouo1k6uDJzLBLvaGJN+BZA=",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {},
+      "expected_rules": [
+        "hidden_auction_lock"
+      ],
+      "expected_min_severity": "high"
+    },
+    {
+      "id": "pos_invalid_workchain_sale",
+      "description": "Sale storage BoC fee_wallet points to non-existent workchain 5",
+      "mc_seqno": 50000004,
+      "traces": [
+        {
+          "trace_id": "tr_bad_wc",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bad_wc"
+          ],
+          "transactions": {
+            "tx_bad_wc": {
+              "hash": "tx_bad_wc",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "40",
+              "now": 1735400030,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhdIdugAAAAAAAAAAAAAAAAAgBANmAszMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMwAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ"
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhdIdugAAAAAAAAAAAAAAAAAgBANmAszMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMwAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "owner_address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+        }
+      },
+      "expected_rules": [
+        "invalid_workchain_storage"
+      ],
+      "expected_min_severity": "high"
+    },
+    {
+      "id": "pos_gift_v1_historical_direct_state1",
+      "description": "Historical replay of gift_v1 deployed straight to state=1 without NFT deposit",
+      "mc_seqno": 50000005,
+      "traces": [
+        {
+          "trace_id": "tr_hist_gift_phantom",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_hist_gift"
+          ],
+          "transactions": {
+            "tx_hist_gift": {
+              "hash": "tx_hist_gift",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "50",
+              "now": 1735400040,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "8k0Y8Bj2bsonmo84WeXCgQ2xUkCsKnQpJf/2jWVCtJA=",
+                "data_boc": "te6ccgEBAwEAhAABDVBvwjrAABgBAaGAAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIwAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJQb8I6wAAAAAAAAAACqACAEeADR50Dtpoo0MfqDwLjjaYBAqLqNZOrgycywS72hiTfgWAGRA="
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "8k0Y8Bj2bsonmo84WeXCgQ2xUkCsKnQpJf/2jWVCtJA=",
+          "data_boc": "te6ccgEBAwEAhAABDVBvwjrAACgBAaGAAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIwAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJQb8I6wAAAAAAAAAACqACAEeADR50Dtpoo0MfqDwLjjaYBAqLqNZOrgycywS72hiTfgWAGRA=",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "owner_address": "0:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      },
+      "expected_rules": [
+        "phantom_nft_listing"
+      ],
+      "expected_min_severity": "high"
+    },
+    {
+      "id": "pos_nft_honeypot_hit_exit_216",
+      "description": "Executed phantom listing honeypot hit: buyer loses 114.22 TON on exit=216",
+      "mc_seqno": 50000006,
+      "traces": [
+        {
+          "trace_id": "tr_hit_216",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "trace": {
+            "tx_hash": "tx_b1",
+            "children": [
+              {
+                "tx_hash": "tx_sale_216",
+                "children": [
+                  {
+                    "tx_hash": "tx_nft_216",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "transactions_order": [
+            "tx_b1",
+            "tx_sale_216",
+            "tx_nft_216"
+          ],
+          "transactions": {
+            "tx_b1": {
+              "hash": "tx_b1",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "60",
+              "now": 1735400050,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_ext",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_buy_216",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "value": "114220000000"
+                }
+              ]
+            },
+            "tx_sale_216": {
+              "hash": "tx_sale_216",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "61",
+              "now": 1735400051,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_buy_216",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "value": "114220000000"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_payout_216",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:A87597FD1703EE3960C66D8E6E10C13DCF45D6AC228F55C23E8DB7E8DA6FFF58",
+                  "value": "108000000000"
+                },
+                {
+                  "hash": "m_fee_216",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:A3935861F79DAF59A13D6D182E1640210C02F98E3DF18FDA74B8F5AB141ABF18",
+                  "value": "5700000000"
+                },
+                {
+                  "hash": "m_nft_xfer_216",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "value": "100000000",
+                  "opcode": "0x5fcc3d14"
+                }
+              ]
+            },
+            "tx_nft_216": {
+              "hash": "tx_nft_216",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "62",
+              "now": 1735400052,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 216
+                }
+              },
+              "in_msg": {
+                "hash": "m_nft_xfer_216",
+                "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "100000000",
+                "opcode": "0x5fcc3d14"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": [
+        "nft_honeypot_hit",
+        "value_loss_on_failure"
+      ],
+      "expected_min_severity": "critical",
+      "expected_victims": [
+        "0:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "expected_loss_nano": 114220000000
+    },
+    {
+      "id": "pos_nft_honeypot_hit_exit_214",
+      "description": "Executed hidden Teleitem auction lock hit: buyer loses 29.4118 TON on exit=214",
+      "mc_seqno": 50000007,
+      "traces": [
+        {
+          "trace_id": "tr_hit_214",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_b2",
+            "tx_sale_214",
+            "tx_nft_214"
+          ],
+          "transactions": {
+            "tx_b2": {
+              "hash": "tx_b2",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "70",
+              "now": 1735400060,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_ext2",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_buy_214",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "value": "29411800000"
+                }
+              ]
+            },
+            "tx_sale_214": {
+              "hash": "tx_sale_214",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "71",
+              "now": 1735400061,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_buy_214",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "value": "29411800000"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_payout_214",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                  "value": "28800000000"
+                },
+                {
+                  "hash": "m_nft_xfer_214",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "value": "100000000",
+                  "opcode": "0x5fcc3d14"
+                }
+              ]
+            },
+            "tx_nft_214": {
+              "hash": "tx_nft_214",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "72",
+              "now": 1735400062,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 214
+                }
+              },
+              "in_msg": {
+                "hash": "m_nft_xfer_214",
+                "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "100000000",
+                "opcode": "0x5fcc3d14"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": [
+        "nft_honeypot_hit",
+        "value_loss_on_failure"
+      ],
+      "expected_min_severity": "critical",
+      "expected_victims": [
+        "0:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "expected_loss_nano": 29411800000
+    },
+    {
+      "id": "pos_nft_trap_siphon_to_collection",
+      "description": "Trap NFT reports successful transfer, keeps old owner, and siphons 0.5 TON to collection",
+      "mc_seqno": 50000008,
+      "traces": [
+        {
+          "trace_id": "tr_nft_trap",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_trap_nft"
+          ],
+          "transactions": {
+            "tx_trap_nft": {
+              "hash": "tx_trap_nft",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "80",
+              "now": 1735400070,
+              "total_fees": "50000000",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_trap_in",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "550000000",
+                "opcode": "0x5fcc3d14"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_siphon",
+                  "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "destination": "0:5555555555555555555555555555555555555555555555555555555555555555",
+                  "value": "500000000"
+                }
+              ]
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_trap_1",
+              "type": "nft_transfer",
+              "success": true,
+              "details": {
+                "nft_item": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "nft_collection": "0:5555555555555555555555555555555555555555555555555555555555555555",
+                "old_owner": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "new_owner": "0:7777777777777777777777777777777777777777777777777777777777777777",
+                "response_destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+              }
+            }
+          ]
+        }
+      ],
+      "account_states": {},
+      "nft_items": {
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "owner_address": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+        }
+      },
+      "expected_rules": [
+        "nft_trap"
+      ],
+      "expected_min_severity": "medium",
+      "expected_attackers": [
+        "0:5555555555555555555555555555555555555555555555555555555555555555"
+      ],
+      "expected_victims": [
+        "0:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "expected_loss_nano": 500000000
+    },
+    {
+      "id": "pos_zeroday_unknown_honeypot_anomaly",
+      "description": "Brand-new unknown contract keeps 24.8 TON after downstream custom exit=405",
+      "mc_seqno": 50000009,
+      "traces": [
+        {
+          "trace_id": "tr_zeroday_405",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_zd_wallet",
+            "tx_zd_router",
+            "tx_zd_child"
+          ],
+          "transactions": {
+            "tx_zd_wallet": {
+              "hash": "tx_zd_wallet",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "90",
+              "now": 1735400080,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_zd_ext",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_zd_send",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "value": "25000000000"
+                }
+              ]
+            },
+            "tx_zd_router": {
+              "hash": "tx_zd_router",
+              "account": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+              "lt": "91",
+              "now": 1735400081,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_zd_send",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                "value": "25000000000"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_zd_steal",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+                  "value": "24800000000"
+                },
+                {
+                  "hash": "m_zd_child",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+                  "value": "100000000"
+                }
+              ]
+            },
+            "tx_zd_child": {
+              "hash": "tx_zd_child",
+              "account": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+              "lt": "92",
+              "now": 1735400082,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 405
+                }
+              },
+              "in_msg": {
+                "hash": "m_zd_child",
+                "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                "destination": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+                "value": "100000000"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": [
+        "value_loss_on_failure"
+      ],
+      "expected_min_severity": "medium",
+      "expected_victims": [
+        "0:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "expected_loss_nano": 25000000000
+    },
+    {
+      "id": "neg_legit_getgems_v4r1_listing",
+      "description": "Legitimate Getgems v4r1 sale holding NFT in escrow produces 0 findings",
+      "mc_seqno": 50000010,
+      "traces": [
+        {
+          "trace_id": "tr_legit_v4r1",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_legit_v4"
+          ],
+          "transactions": {
+            "tx_legit_v4": {
+              "hash": "tx_legit_v4",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "100",
+              "now": 1735400090,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhdIdugAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ"
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhdIdugAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "owner_address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+        }
+      },
+      "expected_rules": []
+    },
+    {
+      "id": "neg_legit_fragment_gift_v1_listing",
+      "description": "Legitimate Fragment gift_v1 holding non-auctioned Teleitem produces 0 findings",
+      "mc_seqno": 50000011,
+      "traces": [
+        {
+          "trace_id": "tr_legit_gift",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_legit_gift"
+          ],
+          "transactions": {
+            "tx_legit_gift": {
+              "hash": "tx_legit_gift",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "110",
+              "now": 1735400100,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "8k0Y8Bj2bsonmo84WeXCgQ2xUkCsKnQpJf/2jWVCtJA=",
+                "data_boc": "te6ccgEBAwEAhAABDVBvwjrAABgBAaGAAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIwAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJQb8I6wAAAAAAAAAACqACAEeADR50Dtpoo0MfqDwLjjaYBAqLqNZOrgycywS72hiTfgWAGRA="
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "8k0Y8Bj2bsonmo84WeXCgQ2xUkCsKnQpJf/2jWVCtJA=",
+          "data_boc": "te6ccgEBAwEAhAABDVBvwjrAABgBAaGAAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIwAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJQb8I6wAAAAAAAAAACqACAEeADR50Dtpoo0MfqDwLjjaYBAqLqNZOrgycywS72hiTfgWAGRA=",
+          "last_transaction_lt": "100"
+        },
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "i3EeaAlnLAM13GHR2h3MQFnJcySK9we9WGJFCF6nCzI=",
+          "data_boc": "te6ccgEBBQEAmgACAcABAgCDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwmACqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqwAkOAGZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmIAwQAAgAASwAFAGSADR50Dtpoo0MfqDwLjjaYBAqLqNZOrgycywS72hiTfgWQ",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {},
+      "expected_rules": []
+    },
+    {
+      "id": "neg_legit_raced_purchase_refunded",
+      "description": "Raced buyer gets bounced refund from already-sold contract (0 findings)",
+      "mc_seqno": 50000012,
+      "traces": [
+        {
+          "trace_id": "tr_race_refund",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_rb_w",
+            "tx_rb_sale",
+            "tx_rb_back"
+          ],
+          "transactions": {
+            "tx_rb_w": {
+              "hash": "tx_rb_w",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "120",
+              "now": 1735400110,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_r_ext",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_r_buy",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "value": "50000000000"
+                }
+              ]
+            },
+            "tx_rb_sale": {
+              "hash": "tx_rb_sale",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "121",
+              "now": 1735400111,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 404
+                }
+              },
+              "in_msg": {
+                "hash": "m_r_buy",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "value": "50000000000"
+              },
+              "out_msgs": []
+            },
+            "tx_rb_back": {
+              "hash": "tx_rb_back",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "122",
+              "now": 1735400112,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_r_bounce",
+                "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "49950000000",
+                "bounced": true
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": []
+    },
+    {
+      "id": "neg_legit_dex_swap_minor_trailing_bounce",
+      "description": "Successful DEX jetton_swap with trailing minor failure must not false-positive",
+      "mc_seqno": 50000013,
+      "traces": [
+        {
+          "trace_id": "tr_dex_ok",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_dex_w",
+            "tx_dex_pool",
+            "tx_dex_notify"
+          ],
+          "transactions": {
+            "tx_dex_w": {
+              "hash": "tx_dex_w",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "130",
+              "now": 1735400120,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_d_ext",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_d_in",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "value": "20000000000"
+                }
+              ]
+            },
+            "tx_dex_pool": {
+              "hash": "tx_dex_pool",
+              "account": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+              "lt": "131",
+              "now": 1735400121,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_d_in",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                "value": "20000000000"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_d_not",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+                  "value": "10000000"
+                }
+              ]
+            },
+            "tx_dex_notify": {
+              "hash": "tx_dex_notify",
+              "account": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+              "lt": "132",
+              "now": 1735400122,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 130
+                }
+              },
+              "in_msg": {
+                "hash": "m_d_not",
+                "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                "destination": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+                "value": "10000000"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_swap_ok",
+              "type": "jetton_swap",
+              "success": true,
+              "details": {
+                "sender": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+              }
+            }
+          ]
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": []
+    },
+    {
+      "id": "neg_legit_soulbound_nft_rejected",
+      "description": "Soulbound NFT rejects transfer with success=False (must not trigger nft_trap)",
+      "mc_seqno": 50000014,
+      "traces": [
+        {
+          "trace_id": "tr_sbt",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_sbt"
+          ],
+          "transactions": {
+            "tx_sbt": {
+              "hash": "tx_sbt",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "140",
+              "now": 1735400130,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 413
+                }
+              },
+              "in_msg": {
+                "hash": "m_sbt",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "100000000",
+                "opcode": "0x5fcc3d14"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_sbt",
+              "type": "nft_transfer",
+              "success": false,
+              "details": {
+                "nft_item": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "old_owner": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "new_owner": "0:7777777777777777777777777777777777777777777777777777777777777777"
+              }
+            }
+          ]
+        }
+      ],
+      "account_states": {},
+      "nft_items": {
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "owner_address": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+        }
+      },
+      "expected_rules": []
+    },
+    {
+      "id": "neg_incomplete_inflight_trace",
+      "description": "Incomplete in-flight trace deploying v4r1 before NFT deposit arrives produces 0 findings",
+      "mc_seqno": 50000015,
+      "traces": [
+        {
+          "trace_id": "tr_inflight",
+          "is_incomplete": true,
+          "trace_info": {
+            "trace_state": "pending",
+            "pending_messages": 1
+          },
+          "transactions_order": [
+            "tx_inf_v4"
+          ],
+          "transactions": {
+            "tx_inf_v4": {
+              "hash": "tx_inf_v4",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "150",
+              "now": 1735400140,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhdIdugAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ"
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhdIdugAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "owner_address": "0:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      },
+      "expected_rules": []
+    },
+    {
+      "id": "neg_cex_highload_batch_one_dust_fail",
+      "description": "Multi-output CEX/Highload batch sending 300 TON plus 1 failing 0.01 TON sibling must produce 0 findings",
+      "mc_seqno": 50000016,
+      "traces": [
+        {
+          "trace_id": "tr_cex_batch",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "trace": {
+            "tx_hash": "tx_cex",
+            "children": [
+              {
+                "tx_hash": "tx_cex_u1",
+                "children": []
+              },
+              {
+                "tx_hash": "tx_cex_u2",
+                "children": []
+              },
+              {
+                "tx_hash": "tx_cex_dust",
+                "children": []
+              }
+            ]
+          },
+          "transactions_order": [
+            "tx_cex",
+            "tx_cex_u1",
+            "tx_cex_u2",
+            "tx_cex_dust"
+          ],
+          "transactions": {
+            "tx_cex": {
+              "hash": "tx_cex",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "160",
+              "now": 1735400150,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_cex_ext",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_cex_1",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                  "value": "100000000000"
+                },
+                {
+                  "hash": "m_cex_2",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "value": "200000000000"
+                },
+                {
+                  "hash": "m_cex_3",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:3333333333333333333333333333333333333333333333333333333333333333",
+                  "value": "10000000"
+                }
+              ]
+            },
+            "tx_cex_u1": {
+              "hash": "tx_cex_u1",
+              "account": "0:1111111111111111111111111111111111111111111111111111111111111111",
+              "lt": "161",
+              "now": 1735400151,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_cex_1",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "value": "100000000000"
+              },
+              "out_msgs": []
+            },
+            "tx_cex_u2": {
+              "hash": "tx_cex_u2",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "162",
+              "now": 1735400152,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_cex_2",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "200000000000"
+              },
+              "out_msgs": []
+            },
+            "tx_cex_dust": {
+              "hash": "tx_cex_dust",
+              "account": "0:3333333333333333333333333333333333333333333333333333333333333333",
+              "lt": "163",
+              "now": 1735400153,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 130
+                }
+              },
+              "in_msg": {
+                "hash": "m_cex_3",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:3333333333333333333333333333333333333333333333333333333333333333",
+                "value": "10000000"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": []
+    },
+    {
+      "id": "pos_phantom_uninit_nft_target",
+      "description": "Active v4r1 listing referencing an uninitialized NFT address flags phantom_nft_listing",
+      "mc_seqno": 50000017,
+      "traces": [
+        {
+          "trace_id": "tr_uninit_nft",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_uninit_nft_v4"
+          ],
+          "transactions": {
+            "tx_uninit_nft_v4": {
+              "hash": "tx_uninit_nft_v4",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "170",
+              "now": 1735400160,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhdIdugAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ"
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKhdIdugAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:2222222222222222222222222222222222222222222222222222222222222222": {
+          "address": "0:2222222222222222222222222222222222222222222222222222222222222222",
+          "status": "uninit",
+          "balance": "0"
+        }
+      },
+      "nft_items": {},
+      "expected_rules": [
+        "phantom_nft_listing"
+      ],
+      "expected_min_severity": "high"
+    },
+    {
+      "id": "pos_gift_v1_state_init_fallback_when_data_boc_null",
+      "description": "Historical gift_v1 deploy with null data_boc_after recovers state=1 from in_msg.init_state.body",
+      "mc_seqno": 50000018,
+      "traces": [
+        {
+          "trace_id": "tr_state_init_gift",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_si_gift"
+          ],
+          "transactions": {
+            "tx_si_gift": {
+              "hash": "tx_si_gift",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "180",
+              "now": 1735400170,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_si_deploy",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "value": "50000000",
+                "init_state": {
+                  "body": "te6ccgEBBQEAjAACATQBAgACAQENUG/COsAAGAMBoYACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIjAAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIlBvwjrAAAAAAAAAAAKoAQAR4ANHnQO2mijQx+oPAuONpgECouo1k6uDJzLBLvaGJN+BYAZEA=="
+                }
+              },
+              "account_state_after": {
+                "code_hash": "8k0Y8Bj2bsonmo84WeXCgQ2xUkCsKnQpJf/2jWVCtJA=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "8k0Y8Bj2bsonmo84WeXCgQ2xUkCsKnQpJf/2jWVCtJA=",
+          "data_boc": "te6ccgEBAwEAhAABDVBvwjrAACgBAaGAAiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIwAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiJQb8I6wAAAAAAAAAACqACAEeADR50Dtpoo0MfqDwLjjaYBAqLqNZOrgycywS72hiTfgWAGRA=",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {},
+      "expected_rules": [
+        "phantom_nft_listing"
+      ],
+      "expected_min_severity": "high"
+    },
+    {
+      "id": "pos_nft_honeypot_hit_royalty_not_accused",
+      "description": "v4r1 honeypot hit attributes seller (ATTACKER) only, NOT innocent 5% royalty creator",
+      "mc_seqno": 50000019,
+      "traces": [
+        {
+          "trace_id": "tr_royalty_attr",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "trace": {
+            "tx_hash": "tx_ra_b",
+            "children": [
+              {
+                "tx_hash": "tx_ra_sale",
+                "children": [
+                  {
+                    "tx_hash": "tx_ra_nft",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "transactions_order": [
+            "tx_ra_b",
+            "tx_ra_sale",
+            "tx_ra_nft"
+          ],
+          "transactions": {
+            "tx_ra_b": {
+              "hash": "tx_ra_b",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "190",
+              "now": 1735400180,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_ra_ext",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_ra_buy",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "value": "110000000000"
+                }
+              ]
+            },
+            "tx_ra_sale": {
+              "hash": "tx_ra_sale",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "191",
+              "now": 1735400181,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgBUOsv+i4H3HLBjNsc3CGCe56LrVhFHquEfRtv0bTf/rCjM5BZgAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ"
+              },
+              "in_msg": {
+                "hash": "m_ra_buy",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "value": "110000000000"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_ra_seller",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:A87597FD1703EE3960C66D8E6E10C13DCF45D6AC228F55C23E8DB7E8DA6FFF58",
+                  "value": "99000000000"
+                },
+                {
+                  "hash": "m_ra_fee",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:A3935861F79DAF59A13D6D182E1640210C02F98E3DF18FDA74B8F5AB141ABF18",
+                  "value": "5500000000"
+                },
+                {
+                  "hash": "m_ra_roy",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:3333333333333333333333333333333333333333333333333333333333333333",
+                  "value": "5500000000"
+                },
+                {
+                  "hash": "m_ra_nft",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "value": "100000000",
+                  "opcode": "0x5fcc3d14"
+                }
+              ]
+            },
+            "tx_ra_nft": {
+              "hash": "tx_ra_nft",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "192",
+              "now": 1735400182,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 216
+                }
+              },
+              "in_msg": {
+                "hash": "m_ra_nft",
+                "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "100000000",
+                "opcode": "0x5fcc3d14"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc": {
+          "address": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqcADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgBUOsv+i4H3HLBjNsc3CGCe56LrVhFHquEfRtv0bTf/rChdIdugAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAEREREREREREREREREREREREREREREREREREREREREREztP/gQ",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {},
+      "expected_rules": [
+        "nft_honeypot_hit",
+        "value_loss_on_failure"
+      ],
+      "expected_min_severity": "critical",
+      "expected_attackers": [
+        "0:a87597fd1703ee3960c66d8e6e10c13dcf45d6ac228f55c23e8db7e8da6fff58"
+      ],
+      "expected_loss_nano": 110000000000
+    },
+    {
+      "id": "pos_nft_honeypot_hit_batch_sibling_refund",
+      "description": "Unrelated 50 TON sibling refund does not mask a 50 TON honeypot hit in another branch",
+      "mc_seqno": 50000020,
+      "traces": [
+        {
+          "trace_id": "tr_batch_sibling",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "trace": {
+            "tx_hash": "tx_bs_w",
+            "children": [
+              {
+                "tx_hash": "tx_bs_legit_fail",
+                "children": [
+                  {
+                    "tx_hash": "tx_bs_refund",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "tx_hash": "tx_bs_honeypot",
+                "children": [
+                  {
+                    "tx_hash": "tx_bs_nft_216",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "transactions_order": [
+            "tx_bs_w",
+            "tx_bs_legit_fail",
+            "tx_bs_refund",
+            "tx_bs_honeypot",
+            "tx_bs_nft_216"
+          ],
+          "transactions": {
+            "tx_bs_w": {
+              "hash": "tx_bs_w",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "200",
+              "now": 1735400190,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_bs_ext",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_bs_1",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:8888888888888888888888888888888888888888888888888888888888888888",
+                  "value": "50000000000"
+                },
+                {
+                  "hash": "m_bs_2",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "value": "50000000000"
+                }
+              ]
+            },
+            "tx_bs_legit_fail": {
+              "hash": "tx_bs_legit_fail",
+              "account": "0:8888888888888888888888888888888888888888888888888888888888888888",
+              "lt": "201",
+              "now": 1735400191,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 404
+                }
+              },
+              "in_msg": {
+                "hash": "m_bs_1",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:8888888888888888888888888888888888888888888888888888888888888888",
+                "value": "50000000000"
+              },
+              "out_msgs": []
+            },
+            "tx_bs_refund": {
+              "hash": "tx_bs_refund",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "202",
+              "now": 1735400192,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_bs_ref",
+                "source": "0:8888888888888888888888888888888888888888888888888888888888888888",
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "49950000000",
+                "bounced": true
+              },
+              "out_msgs": []
+            },
+            "tx_bs_honeypot": {
+              "hash": "tx_bs_honeypot",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "203",
+              "now": 1735400193,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_bs_2",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "value": "50000000000"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_bs_steal",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:A87597FD1703EE3960C66D8E6E10C13DCF45D6AC228F55C23E8DB7E8DA6FFF58",
+                  "value": "49000000000"
+                },
+                {
+                  "hash": "m_bs_nft",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "value": "100000000",
+                  "opcode": "0x5fcc3d14"
+                }
+              ]
+            },
+            "tx_bs_nft_216": {
+              "hash": "tx_bs_nft_216",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "204",
+              "now": 1735400194,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 216
+                }
+              },
+              "in_msg": {
+                "hash": "m_bs_nft",
+                "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "100000000",
+                "opcode": "0x5fcc3d14"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": [
+        "nft_honeypot_hit",
+        "value_loss_on_failure"
+      ],
+      "expected_min_severity": "critical",
+      "expected_loss_nano": 50000000000
+    },
+    {
+      "id": "pos_nft_trap_retained_on_contract",
+      "description": "Trap NFT reports success, keeps owner unchanged in data_boc_after, and retains 0.45 TON on-contract",
+      "mc_seqno": 50000021,
+      "traces": [
+        {
+          "trace_id": "tr_trap_retain",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_trap_ret"
+          ],
+          "transactions": {
+            "tx_trap_ret": {
+              "hash": "tx_trap_ret",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "210",
+              "now": 1735400200,
+              "total_fees": "50000000",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+                "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsALu7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7gEAAgA="
+              },
+              "in_msg": {
+                "hash": "m_ret_in",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "500000000",
+                "opcode": "0x5fcc3d14"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_ret",
+              "type": "nft_transfer",
+              "success": true,
+              "details": {
+                "nft_item": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "old_owner": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "new_owner": "0:7777777777777777777777777777777777777777777777777777777777777777"
+              }
+            }
+          ]
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": [
+        "nft_trap"
+      ],
+      "expected_attackers": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222"
+      ],
+      "expected_loss_nano": 450000000
+    },
+    {
+      "id": "pos_zeroday_split_payout_and_dust_jetton_bypass",
+      "description": "Honeypot splitting 9 TON across 10 wallets (0.9 TON each) + sending 1 dust scam jetton is still caught",
+      "mc_seqno": 50000022,
+      "traces": [
+        {
+          "trace_id": "tr_split_bypass",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_sp_w",
+            "tx_sp_router",
+            "tx_sp_fail"
+          ],
+          "transactions": {
+            "tx_sp_w": {
+              "hash": "tx_sp_w",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "220",
+              "now": 1735400210,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_sp_ext",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_sp_in",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "value": "9500000000"
+                }
+              ]
+            },
+            "tx_sp_router": {
+              "hash": "tx_sp_router",
+              "account": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+              "lt": "221",
+              "now": 1735400211,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_sp_in",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                "value": "9500000000"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_sp_p1",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:0101010101010101010101010101010101010101010101010101010101010101",
+                  "value": "900000000"
+                },
+                {
+                  "hash": "m_sp_p2",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:0202020202020202020202020202020202020202020202020202020202020202",
+                  "value": "900000000"
+                },
+                {
+                  "hash": "m_sp_p3",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:0303030303030303030303030303030303030303030303030303030303030303",
+                  "value": "900000000"
+                },
+                {
+                  "hash": "m_sp_p4",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:0404040404040404040404040404040404040404040404040404040404040404",
+                  "value": "900000000"
+                },
+                {
+                  "hash": "m_sp_p5",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:0505050505050505050505050505050505050505050505050505050505050505",
+                  "value": "900000000"
+                },
+                {
+                  "hash": "m_sp_p6",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:0606060606060606060606060606060606060606060606060606060606060606",
+                  "value": "900000000"
+                },
+                {
+                  "hash": "m_sp_p7",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:0707070707070707070707070707070707070707070707070707070707070707",
+                  "value": "900000000"
+                },
+                {
+                  "hash": "m_sp_p8",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:0808080808080808080808080808080808080808080808080808080808080808",
+                  "value": "900000000"
+                },
+                {
+                  "hash": "m_sp_p9",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:0909090909090909090909090909090909090909090909090909090909090909",
+                  "value": "900000000"
+                },
+                {
+                  "hash": "m_sp_p10",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A0A",
+                  "value": "900000000"
+                },
+                {
+                  "hash": "m_sp_child",
+                  "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "destination": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+                  "value": "100000000"
+                }
+              ]
+            },
+            "tx_sp_fail": {
+              "hash": "tx_sp_fail",
+              "account": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+              "lt": "222",
+              "now": 1735400212,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 405
+                }
+              },
+              "in_msg": {
+                "hash": "m_sp_child",
+                "source": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                "destination": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+                "value": "100000000"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_dust_scam_jetton",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "receiver": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "amount": "1",
+                "jetton": "0:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+              }
+            }
+          ]
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": [
+        "value_loss_on_failure"
+      ],
+      "expected_victims": [
+        "0:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "expected_loss_nano": 9500000000
+    },
+    {
+      "id": "neg_one_hop_bounce_false_mistake",
+      "description": "Direct 1-hop non-bounceable mistake to a reverting contract must not trigger anomaly",
+      "mc_seqno": 50000023,
+      "traces": [
+        {
+          "trace_id": "tr_1hop_mistake",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_1h_w",
+            "tx_1h_dst"
+          ],
+          "transactions": {
+            "tx_1h_w": {
+              "hash": "tx_1h_w",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "230",
+              "now": 1735400220,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_1h_ext",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_1h_send",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                  "value": "10000000000",
+                  "bounce": false
+                }
+              ]
+            },
+            "tx_1h_dst": {
+              "hash": "tx_1h_dst",
+              "account": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+              "lt": "231",
+              "now": 1735400221,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 404
+                }
+              },
+              "in_msg": {
+                "hash": "m_1h_send",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+                "value": "10000000000",
+                "bounce": false
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": []
+    },
+    {
+      "id": "neg_legit_nft_purchase_minor_trailing_bounce",
+      "description": "Successful Toncenter v3 nft_purchase with minor trailing bounce must not false-positive",
+      "mc_seqno": 50000024,
+      "traces": [
+        {
+          "trace_id": "tr_nft_purchase_ok",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_np_w",
+            "tx_np_sale",
+            "tx_np_notify"
+          ],
+          "transactions": {
+            "tx_np_w": {
+              "hash": "tx_np_w",
+              "account": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+              "lt": "240",
+              "now": 1735400230,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_np_ext",
+                "source": null,
+                "destination": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "value": "0"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_np_buy",
+                  "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                  "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "value": "25000000000"
+                }
+              ]
+            },
+            "tx_np_sale": {
+              "hash": "tx_np_sale",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "241",
+              "now": 1735400231,
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "in_msg": {
+                "hash": "m_np_buy",
+                "source": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "value": "25000000000"
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_np_pay",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                  "value": "24000000000"
+                },
+                {
+                  "hash": "m_np_not",
+                  "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                  "destination": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+                  "value": "10000000"
+                }
+              ]
+            },
+            "tx_np_notify": {
+              "hash": "tx_np_notify",
+              "account": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+              "lt": "242",
+              "now": 1735400232,
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 130
+                }
+              },
+              "in_msg": {
+                "hash": "m_np_not",
+                "source": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "destination": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+                "value": "10000000"
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_np",
+              "type": "nft_purchase",
+              "success": true,
+              "details": {
+                "buyer": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+              }
+            }
+          ]
+        }
+      ],
+      "account_states": {},
+      "nft_items": {},
+      "expected_rules": []
+    },
+    {
+      "id": "pos_block_level_rpc_batching_budget",
+      "description": "10 separate phantom v4r1 deploy traces in one block batch into <= 3 RPC calls total",
+      "mc_seqno": 50000025,
+      "traces": [
+        {
+          "trace_id": "tr_batch_sale_0",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bs_deploy_0"
+          ],
+          "transactions": {
+            "tx_bs_deploy_0": {
+              "hash": "tx_bs_deploy_0",
+              "account": "0:5050505050505050505050505050505050505050505050505050505050505050",
+              "lt": "250",
+              "now": 1735400240,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_batch_sale_1",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bs_deploy_1"
+          ],
+          "transactions": {
+            "tx_bs_deploy_1": {
+              "hash": "tx_bs_deploy_1",
+              "account": "0:5151515151515151515151515151515151515151515151515151515151515151",
+              "lt": "251",
+              "now": 1735400240,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_batch_sale_2",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bs_deploy_2"
+          ],
+          "transactions": {
+            "tx_bs_deploy_2": {
+              "hash": "tx_bs_deploy_2",
+              "account": "0:5252525252525252525252525252525252525252525252525252525252525252",
+              "lt": "252",
+              "now": 1735400240,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_batch_sale_3",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bs_deploy_3"
+          ],
+          "transactions": {
+            "tx_bs_deploy_3": {
+              "hash": "tx_bs_deploy_3",
+              "account": "0:5353535353535353535353535353535353535353535353535353535353535353",
+              "lt": "253",
+              "now": 1735400240,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_batch_sale_4",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bs_deploy_4"
+          ],
+          "transactions": {
+            "tx_bs_deploy_4": {
+              "hash": "tx_bs_deploy_4",
+              "account": "0:5454545454545454545454545454545454545454545454545454545454545454",
+              "lt": "254",
+              "now": 1735400240,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_batch_sale_5",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bs_deploy_5"
+          ],
+          "transactions": {
+            "tx_bs_deploy_5": {
+              "hash": "tx_bs_deploy_5",
+              "account": "0:5555555555555555555555555555555555555555555555555555555555555555",
+              "lt": "255",
+              "now": 1735400240,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_batch_sale_6",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bs_deploy_6"
+          ],
+          "transactions": {
+            "tx_bs_deploy_6": {
+              "hash": "tx_bs_deploy_6",
+              "account": "0:5656565656565656565656565656565656565656565656565656565656565656",
+              "lt": "256",
+              "now": 1735400240,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_batch_sale_7",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bs_deploy_7"
+          ],
+          "transactions": {
+            "tx_bs_deploy_7": {
+              "hash": "tx_bs_deploy_7",
+              "account": "0:5757575757575757575757575757575757575757575757575757575757575757",
+              "lt": "257",
+              "now": 1735400240,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_batch_sale_8",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bs_deploy_8"
+          ],
+          "transactions": {
+            "tx_bs_deploy_8": {
+              "hash": "tx_bs_deploy_8",
+              "account": "0:5858585858585858585858585858585858585858585858585858585858585858",
+              "lt": "258",
+              "now": 1735400240,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_batch_sale_9",
+          "trace_info": {
+            "trace_state": "complete",
+            "pending_messages": 0
+          },
+          "transactions_order": [
+            "tx_bs_deploy_9"
+          ],
+          "transactions": {
+            "tx_bs_deploy_9": {
+              "hash": "tx_bs_deploy_9",
+              "account": "0:5959595959595959595959595959595959595959595959595959595959595959",
+              "lt": "259",
+              "now": 1735400240,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                }
+              },
+              "account_state_after": {
+                "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+                "data_boc": null
+              }
+            }
+          },
+          "actions": []
+        }
+      ],
+      "account_states": {
+        "0:5050505050505050505050505050505050505050505050505050505050505050": {
+          "address": "0:5050505050505050505050505050505050505050505050505050505050505050",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKglQL5AAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODgztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:5151515151515151515151515151515151515151515151515151515151515151": {
+          "address": "0:5151515151515151515151515151515151515151515151515151515151515151",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKglQL5AAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAOLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLiztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:5252525252525252525252525252525252525252525252525252525252525252": {
+          "address": "0:5252525252525252525252525252525252525252525252525252525252525252",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKglQL5AAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAOTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTkztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:5353535353535353535353535353535353535353535353535353535353535353": {
+          "address": "0:5353535353535353535353535353535353535353535353535353535353535353",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKglQL5AAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAObm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubmztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:5454545454545454545454545454545454545454545454545454545454545454": {
+          "address": "0:5454545454545454545454545454545454545454545454545454545454545454",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKglQL5AAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAOjo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6OjoztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:5555555555555555555555555555555555555555555555555555555555555555": {
+          "address": "0:5555555555555555555555555555555555555555555555555555555555555555",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKglQL5AAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAOrq6urq6urq6urq6urq6urq6urq6urq6urq6urq6urqztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:5656565656565656565656565656565656565656565656565656565656565656": {
+          "address": "0:5656565656565656565656565656565656565656565656565656565656565656",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKglQL5AAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OzsztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:5757575757575757575757575757575757575757575757575757575757575757": {
+          "address": "0:5757575757575757575757575757575757575757575757575757575757575757",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKglQL5AAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAO7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7uztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:5858585858585858585858585858585858585858585858585858585858585858": {
+          "address": "0:5858585858585858585858585858585858585858585858585858585858585858",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKglQL5AAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAPDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDwztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:5959595959595959595959595959595959595959595959595959595959595959": {
+          "address": "0:5959595959595959595959595959595959595959595959595959595959595959",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "a5WmQYucnSNZBF0edVm41UmuDlBvJMqrWPowyPsf64Y=",
+          "data_boc": "te6ccgEBAgEAxwABqUADnWMIPkj0ZFL/igTNDTczqQyL4pmqWVG2J0F1mywX4OgAIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiKglQL5AAAAAAAAAAAAAAAAAAgBANmAFHJrDD7ztes0J62jBcLIBCGAXzHHvjH7TpcetWKDV+MQAMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMJxATiIAPLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLyztP/gQ",
+          "last_transaction_lt": "100"
+        },
+        "0:7070707070707070707070707070707070707070707070707070707070707070": {
+          "address": "0:7070707070707070707070707070707070707070707070707070707070707070",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+          "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsABERERERERERERERERERERERERERERERERERERERERERgEAAgA=",
+          "last_transaction_lt": "100"
+        },
+        "0:7171717171717171717171717171717171717171717171717171717171717171": {
+          "address": "0:7171717171717171717171717171717171717171717171717171717171717171",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+          "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsABERERERERERERERERERERERERERERERERERERERERERgEAAgA=",
+          "last_transaction_lt": "100"
+        },
+        "0:7272727272727272727272727272727272727272727272727272727272727272": {
+          "address": "0:7272727272727272727272727272727272727272727272727272727272727272",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+          "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsABERERERERERERERERERERERERERERERERERERERERERgEAAgA=",
+          "last_transaction_lt": "100"
+        },
+        "0:7373737373737373737373737373737373737373737373737373737373737373": {
+          "address": "0:7373737373737373737373737373737373737373737373737373737373737373",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+          "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsABERERERERERERERERERERERERERERERERERERERERERgEAAgA=",
+          "last_transaction_lt": "100"
+        },
+        "0:7474747474747474747474747474747474747474747474747474747474747474": {
+          "address": "0:7474747474747474747474747474747474747474747474747474747474747474",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+          "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsABERERERERERERERERERERERERERERERERERERERERERgEAAgA=",
+          "last_transaction_lt": "100"
+        },
+        "0:7575757575757575757575757575757575757575757575757575757575757575": {
+          "address": "0:7575757575757575757575757575757575757575757575757575757575757575",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+          "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsABERERERERERERERERERERERERERERERERERERERERERgEAAgA=",
+          "last_transaction_lt": "100"
+        },
+        "0:7676767676767676767676767676767676767676767676767676767676767676": {
+          "address": "0:7676767676767676767676767676767676767676767676767676767676767676",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+          "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsABERERERERERERERERERERERERERERERERERERERERERgEAAgA=",
+          "last_transaction_lt": "100"
+        },
+        "0:7777777777777777777777777777777777777777777777777777777777777777": {
+          "address": "0:7777777777777777777777777777777777777777777777777777777777777777",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+          "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsABERERERERERERERERERERERERERERERERERERERERERgEAAgA=",
+          "last_transaction_lt": "100"
+        },
+        "0:7878787878787878787878787878787878787878787878787878787878787878": {
+          "address": "0:7878787878787878787878787878787878787878787878787878787878787878",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+          "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsABERERERERERERERERERERERERERERERERERERERERERgEAAgA=",
+          "last_transaction_lt": "100"
+        },
+        "0:7979797979797979797979797979797979797979797979797979797979797979": {
+          "address": "0:7979797979797979797979797979797979797979797979797979797979797979",
+          "status": "active",
+          "balance": "100000000",
+          "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+          "data_boc": "te6ccgEBAgEAUQABlQAAAAAAAAAqgAqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsABERERERERERERERERERERERERERERERERERERERERERgEAAgA=",
+          "last_transaction_lt": "100"
+        }
+      },
+      "nft_items": {},
+      "expected_rules": [
+        "phantom_nft_listing",
+        "phantom_nft_listing",
+        "phantom_nft_listing",
+        "phantom_nft_listing",
+        "phantom_nft_listing",
+        "phantom_nft_listing",
+        "phantom_nft_listing",
+        "phantom_nft_listing",
+        "phantom_nft_listing",
+        "phantom_nft_listing"
+      ],
+      "max_rpc_calls": 2
+    }
+  ]
+}

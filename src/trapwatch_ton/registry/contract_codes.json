@@ -144,6 +144,15 @@
       "version": "1.0.0-beta",
       "confirmed": true,
       "source": "github.com/menabarter/contract"
+    },
+    {
+      "code_hash": "TJEjgoaC+m9DeXq0FzK8qJDK4Bdm4GdBACUFFuC/jUI=",
+      "type": "nft_item",
+      "family": "Getgems (open-source)",
+      "name": "NftItem",
+      "version": "v1",
+      "confirmed": true,
+      "source": "github.com/getgems-io/nft-contracts (NftItemCodeBoc)"
     }
   ]
 }

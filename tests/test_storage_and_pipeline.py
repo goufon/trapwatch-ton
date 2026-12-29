@@ -436,7 +436,13 @@ def test_cli_offline_status_detectors_and_error_guards(tmp_path: Path, capsys: p
 
     rc2 = cli_main(["--db", str(db_path), "--json", "detectors"])
     assert rc2 == 0
-    assert json.loads(capsys.readouterr().out)["detectors"] == []
+    det_ids = [d["detector_id"] for d in json.loads(capsys.readouterr().out)["detectors"]]
+    assert det_ids == [
+        "sig_sale_storage_audit",
+        "sig_nft_honeypot_hit",
+        "sig_nft_trap",
+        "anom_value_loss_on_failure",
+    ]
 
     # Invalid mc_seqno rejected by argparse
     with pytest.raises(SystemExit) as exc_info:
