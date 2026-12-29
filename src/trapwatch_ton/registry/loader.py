@@ -4,11 +4,34 @@ from __future__ import annotations
 
 import importlib.resources as resources
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from trapwatch_ton.ton.address import safe_normalize
+
+_SAFE_INFRA_INTERFACES = frozenset(
+    {
+        "dex_pool",
+        "dedust_pool",
+        "dedust_vault",
+        "dedust_factory",
+        "stonfi_router",
+        "stonfi_router_v2",
+        "stonfi_pool",
+        "stonfi_pool_v2",
+        "jetton_master",
+        "nft_collection",
+        "elector",
+        "config",
+        "dns_root",
+        "tonstake_pool",
+        "tonstakers_pool",
+        "nominator_pool",
+        "liquid_staking",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -31,6 +54,11 @@ class TrustedTokenEntry:
     decimals: int
     confirmed: bool
 
+    @property
+    def min_non_dust_raw(self) -> int:
+        """Minimum raw units considered non-dust (0.01 token adjusted for decimals)."""
+        return 10 ** max(0, self.decimals - 2)
+
 
 @dataclass(frozen=True)
 class AttackerActorEntry:
@@ -40,8 +68,16 @@ class AttackerActorEntry:
     notes: str = ""
 
 
+@dataclass(frozen=True)
+class InfrastructureEntry:
+    address: str
+    name: str
+    category: str
+    confirmed: bool
+
+
 class VerifiedRegistry:
-    """In-memory indexed view of verified TON contracts, marketplaces, tokens, and clusters."""
+    """In-memory indexed view of verified TON contracts, marketplaces, tokens, infra, and clusters."""
 
     def __init__(
         self,
@@ -52,6 +88,7 @@ class VerifiedRegistry:
         supervisors: dict[str, str],
         tokens: list[TrustedTokenEntry],
         attackers: dict[str, AttackerActorEntry],
+        infrastructure: dict[str, InfrastructureEntry] | None = None,
     ) -> None:
         self.codes_by_hash: dict[str, ContractCodeEntry] = {c.code_hash: c for c in codes}
         self.marketplace_by_fee_wallet: dict[str, str] = dict(fee_wallets)
@@ -65,11 +102,16 @@ class VerifiedRegistry:
                 if norm_key:
                     self.tokens_by_symbol.setdefault(norm_key, []).append(token)
         self.attackers_by_address: dict[str, AttackerActorEntry] = dict(attackers)
+        self.infrastructure_by_address: dict[str, InfrastructureEntry] = dict(infrastructure or {})
 
     @classmethod
     def load_default(cls) -> VerifiedRegistry:
         """Load bundled verified JSON files shipped inside `trapwatch_ton.registry`."""
         pkg = resources.files("trapwatch_ton.registry")
+        infra_file = pkg.joinpath("infrastructure.json")
+        infra_payload = (
+            json.loads(infra_file.read_text(encoding="utf-8")) if infra_file.is_file() else None
+        )
         return cls.from_payloads(
             codes_payload=json.loads(pkg.joinpath("contract_codes.json").read_text(encoding="utf-8")),
             markets_payload=json.loads(pkg.joinpath("marketplaces.json").read_text(encoding="utf-8")),
@@ -77,11 +119,16 @@ class VerifiedRegistry:
             clusters_payload=json.loads(
                 pkg.joinpath("attacker_clusters.json").read_text(encoding="utf-8")
             ),
+            infra_payload=infra_payload,
         )
 
     @classmethod
     def load_from_dir(cls, directory: Path) -> VerifiedRegistry:
         """Load verified JSON files from an explicit directory (useful for tests/custom overrides)."""
+        infra_path = directory / "infrastructure.json"
+        infra_payload = (
+            json.loads(infra_path.read_text(encoding="utf-8")) if infra_path.is_file() else None
+        )
         return cls.from_payloads(
             codes_payload=json.loads((directory / "contract_codes.json").read_text(encoding="utf-8")),
             markets_payload=json.loads((directory / "marketplaces.json").read_text(encoding="utf-8")),
@@ -89,6 +136,7 @@ class VerifiedRegistry:
             clusters_payload=json.loads(
                 (directory / "attacker_clusters.json").read_text(encoding="utf-8")
             ),
+            infra_payload=infra_payload,
         )
 
     @classmethod
@@ -99,6 +147,7 @@ class VerifiedRegistry:
         markets_payload: dict[str, Any],
         tokens_payload: dict[str, Any],
         clusters_payload: dict[str, Any],
+        infra_payload: dict[str, Any] | None = None,
     ) -> VerifiedRegistry:
         codes: list[ContractCodeEntry] = []
         for item in codes_payload.get("codes") or []:
@@ -175,6 +224,20 @@ class VerifiedRegistry:
                     notes=str(actor.get("notes") or ""),
                 )
 
+        infrastructure: dict[str, InfrastructureEntry] = {}
+        for item in (infra_payload or {}).get("infrastructure") or []:
+            if not isinstance(item, dict) or not item.get("confirmed"):
+                continue
+            addr = safe_normalize(item.get("address"))
+            if not addr:
+                continue
+            infrastructure[addr] = InfrastructureEntry(
+                address=addr,
+                name=str(item.get("name") or ""),
+                category=str(item.get("category") or "infrastructure"),
+                confirmed=True,
+            )
+
         return cls(
             codes=codes,
             fee_wallets=fee_wallets,
@@ -182,12 +245,17 @@ class VerifiedRegistry:
             supervisors=supervisors,
             tokens=tokens,
             attackers=attackers,
+            infrastructure=infrastructure,
         )
 
     def lookup_code(self, code_hash: str | None) -> ContractCodeEntry | None:
         if not code_hash:
             return None
         return self.codes_by_hash.get(code_hash)
+
+    def is_verified_jetton_wallet_code(self, code_hash: str | None) -> bool:
+        entry = self.lookup_code(code_hash)
+        return entry is not None and entry.contract_type == "jetton_wallet"
 
     def lookup_marketplace_role(self, address: str | None) -> tuple[str, str] | None:
         """Return (marketplace_name, role) if address is a verified fee wallet, factory, or supervisor."""
@@ -208,6 +276,34 @@ class VerifiedRegistry:
             return None
         return self.attackers_by_address.get(norm)
 
+    def lookup_infrastructure(self, address: str | None) -> InfrastructureEntry | None:
+        norm = safe_normalize(address)
+        if not norm:
+            return None
+        return self.infrastructure_by_address.get(norm)
+
+    def is_safe_infrastructure(
+        self,
+        address: str | None,
+        *,
+        interfaces: Sequence[str] = (),
+    ) -> bool:
+        """True if `address` is a verified marketplace, token, DEX/staking hub, or protocol interface."""
+        norm = safe_normalize(address)
+        if norm:
+            if norm.startswith("-1:"):
+                return True
+            if norm in self.infrastructure_by_address:
+                return True
+            if norm in self.tokens_by_address:
+                return True
+            if self.lookup_marketplace_role(norm) is not None:
+                return True
+        for iface in interfaces:
+            if str(iface).strip().lower() in _SAFE_INFRA_INTERFACES:
+                return True
+        return False
+
     def summary_counts(self) -> dict[str, int]:
         return {
             "contract_codes": len(self.codes_by_hash),
@@ -215,5 +311,6 @@ class VerifiedRegistry:
             "marketplace_factories": len(self.marketplace_by_factory),
             "marketplace_supervisors": len(self.marketplace_by_supervisor),
             "trusted_tokens": len(self.tokens_by_address),
+            "infrastructure": len(self.infrastructure_by_address),
             "known_attacker_actors": len(self.attackers_by_address),
         }

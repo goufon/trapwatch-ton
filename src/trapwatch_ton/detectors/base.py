@@ -13,14 +13,15 @@ from trapwatch_ton.ton.address import safe_normalize
 
 AccountLoader = Callable[[Sequence[str]], dict[str, AccountSnapshot]]
 NftLoader = Callable[[Sequence[str]], dict[str, dict[str, Any]]]
+JettonMasterLoader = Callable[[Sequence[str]], dict[str, dict[str, Any]]]
 
 
 class ScanContext:
     """Shared read-only context passed to detectors during a block or trace scan.
 
-    Caches batched `/accountStates` and `/nft/items` lookups across all detectors in
-    a scan (and optionally reuses a cross-block TTL cache) so free-tier RPC quota is
-    not wasted on duplicate fetches.
+    Caches batched `/accountStates`, `/nft/items`, and `/jetton/masters` lookups across
+    all detectors in a scan (and optionally reuses a cross-block TTL cache) so free-tier
+    RPC quota is not wasted on duplicate fetches.
     """
 
     def __init__(
@@ -31,16 +32,26 @@ class ScanContext:
         emulator: TransactionEmulator | None = None,
         account_loader: AccountLoader | None = None,
         nft_loader: NftLoader | None = None,
+        jetton_master_loader: JettonMasterLoader | None = None,
         watched_addresses: set[str] | None = None,
+        error_sink: Callable[[str, str, str], None] | None = None,
     ) -> None:
         self.registry = registry
         self.store = store
         self.emulator: TransactionEmulator = emulator or NoopEmulator()
         self._account_loader = account_loader
         self._nft_loader = nft_loader
+        self._jetton_master_loader = jetton_master_loader
         self._watched_addresses = watched_addresses
+        self._error_sink = error_sink
         self._account_cache: dict[str, AccountSnapshot | None] = {}
         self._nft_cache: dict[str, dict[str, Any] | None] = {}
+        self._jetton_master_cache: dict[str, dict[str, Any] | None] = {}
+
+    def report_error(self, detector_id: str, scope: str, error: str) -> None:
+        """Surface an isolated per-trace error from a block-level detector to the runner."""
+        if self._error_sink is not None:
+            self._error_sink(detector_id, scope, error)
 
     def get_account_states(self, addresses: Sequence[str]) -> dict[str, AccountSnapshot]:
         """Fetch AccountSnapshots for `addresses`, serving cached entries without extra RPC."""
@@ -97,6 +108,37 @@ class ScanContext:
             for norm in normalized
             if (item := self._nft_cache.get(norm)) is not None
         }
+
+    def get_jetton_masters(self, addresses: Sequence[str]) -> dict[str, dict[str, Any]]:
+        """Fetch `/jetton/masters` snapshots with per-scan caching."""
+        normalized: list[str] = []
+        missing: list[str] = []
+        seen: set[str] = set()
+        for addr in addresses:
+            norm = safe_normalize(addr)
+            if not norm or norm in seen:
+                continue
+            seen.add(norm)
+            normalized.append(norm)
+            if norm not in self._jetton_master_cache:
+                missing.append(norm)
+
+        if missing and self._jetton_master_loader is not None:
+            fetched = self._jetton_master_loader(missing)
+            for norm in missing:
+                self._jetton_master_cache[norm] = fetched.get(norm)
+
+        return {
+            norm: item
+            for norm in normalized
+            if (item := self._jetton_master_cache.get(norm)) is not None
+        }
+
+    def get_jetton_master(self, address: str) -> dict[str, Any] | None:
+        norm = safe_normalize(address)
+        if not norm:
+            return None
+        return self.get_jetton_masters([norm]).get(norm)
 
     def is_known_attacker(self, address: str | None) -> bool:
         """True if `address` is in the verified attacker registry or watched_actors table."""

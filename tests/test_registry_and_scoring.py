@@ -17,10 +17,14 @@ from trapwatch_ton.ton.units import NANO_PER_TON
 def test_default_registry_loads_filters_unconfirmed_and_addresses_match() -> None:
     reg = VerifiedRegistry.load_default()
     counts = reg.summary_counts()
-    assert counts["contract_codes"] >= 10
+    assert counts["contract_codes"] >= 15
     assert counts["marketplace_fee_wallets"] >= 4
-    assert counts["trusted_tokens"] >= 1
+    assert counts["trusted_tokens"] >= 8
+    assert counts["infrastructure"] >= 4
     assert counts["known_attacker_actors"] >= 6
+    assert reg.is_verified_jetton_wallet_code("jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=")
+    assert reg.is_safe_infrastructure("EQDa4VOnTYlLvDJ0gZjNYm5PXfSmmtL6Vs6A_CZEtXCNICq_")
+    assert reg.is_safe_infrastructure("0:" + "9" * 64, interfaces=("dedust_vault",))
 
     # Unconfirmed code hashes are ignored consistently
     custom = VerifiedRegistry.from_payloads(
@@ -46,6 +50,10 @@ def test_default_registry_loads_filters_unconfirmed_and_addresses_match() -> Non
     for cluster in clusters["clusters"]:
         for actor in cluster["actors"]:
             assert normalize(actor["user_friendly"]) == normalize(actor["address"])
+
+    infra = json.loads(pkg.joinpath("infrastructure.json").read_text(encoding="utf-8"))
+    for entry in infra["infrastructure"]:
+        assert normalize(entry["user_friendly"]) == normalize(entry["address"])
 
 
 def test_fingerprint_canonicalizes_addresses_and_scopes_block_anomalies() -> None:

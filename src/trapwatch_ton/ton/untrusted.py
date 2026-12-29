@@ -18,6 +18,70 @@ MAX_RAW_SCAN = 10_000
 # Invisible non-spacing marks (Combining Grapheme Joiner, Variation Selectors, Hangul fillers)
 _INVISIBLE_CODEPOINTS = frozenset({0x034F, 0x115F, 0x1160, 0x3164, 0xFFA0})
 
+# Common Cyrillic / Greek / symbol visual confusables used in TON token & comment spoofing
+_HOMOGLYPH_MAP: dict[int, str] = str.maketrans(
+    {
+        "А": "A",
+        "В": "B",
+        "С": "C",
+        "Е": "E",
+        "Н": "H",
+        "І": "I",
+        "Ј": "J",
+        "К": "K",
+        "М": "M",
+        "О": "O",
+        "Р": "P",
+        "Ѕ": "S",
+        "Т": "T",
+        "Х": "X",
+        "У": "Y",
+        "а": "a",
+        "с": "c",
+        "е": "e",
+        "і": "i",
+        "ј": "j",
+        "к": "k",
+        "м": "m",
+        "о": "o",
+        "р": "p",
+        "ѕ": "s",
+        "т": "t",
+        "х": "x",
+        "у": "y",
+        "Α": "A",
+        "Β": "B",
+        "Ε": "E",
+        "Ζ": "Z",
+        "Η": "H",
+        "Ι": "I",
+        "Κ": "K",
+        "Μ": "M",
+        "Ν": "N",
+        "Ο": "O",
+        "Ρ": "P",
+        "Τ": "T",
+        "Υ": "Y",
+        "Χ": "X",
+        "α": "a",
+        "ο": "o",
+        "ρ": "p",
+        "τ": "t",
+        "υ": "u",
+        "χ": "x",
+        "₮": "T",
+        "Օ": "O",
+        "օ": "o",
+        "ց": "g",
+        "Ꭰ": "D",
+        "Ӏ": "I",
+        "ӏ": "l",
+        "Ⅾ": "D",
+        "ⅾ": "d",
+        "ⅼ": "l",
+    }
+)
+
 _LINK_RE = re.compile(
     r"(https?://|www\.|\bt\.me/|\btg://"
     r"|\b[\w-]+\.(?:ton|t\.me|io|xyz|app|com|net|org|ru|co|gg|me|site|pro|cc|ly)(?:/|\b))",
@@ -57,14 +121,42 @@ def strip_control_chars(text: str) -> str:
     return "".join(ch for ch in text if not _is_invisible_or_control(ch))
 
 
+def normalize_nfkc(text: str, *, max_scan: int = MAX_RAW_SCAN) -> str:
+    """Strip invisible/control characters and NFKC-normalize without folding Cyrillic to Latin."""
+    bounded = text[:max_scan]
+    stripped = "".join(ch for ch in bounded if not _is_invisible_or_control(ch))
+    return " ".join(unicodedata.normalize("NFKC", stripped).split())
+
+
+def fold_homoglyphs(text: str, *, max_scan: int = MAX_RAW_SCAN) -> str:
+    """Strip invisible chars, NFKC-normalize, and fold common Cyrillic/Greek confusables to Latin."""
+    bounded = text[:max_scan]
+    stripped = "".join(ch for ch in bounded if not _is_invisible_or_control(ch))
+    nfkc = unicodedata.normalize("NFKC", stripped)
+    return nfkc.translate(_HOMOGLYPH_MAP)
+
+
+def has_confusable_homoglyphs(text: str) -> bool:
+    """True when any single word/token mixes Latin letters with Cyrillic/Greek confusable lookalikes."""
+    bounded = text[:MAX_RAW_SCAN]
+    for token in re.split(r"[\s,;:!?()\[\]{}<>\"'`|/\\=+*~@#$%^&]+", bounded):
+        if not token:
+            continue
+        has_latin = any("LATIN" in unicodedata.name(ch, "") for ch in token if ch.isalpha())
+        if not has_latin:
+            continue
+        if any(ord(ch) in _HOMOGLYPH_MAP and ch != "₮" for ch in token):
+            return True
+    return False
+
+
 def looks_like_instruction(text: str | None) -> bool:
-    """Heuristic check for prompt-injection attempts (NFKC-normalized after stripping invisibles)."""
+    """Heuristic check for prompt-injection attempts (NFKC + homoglyph-folded)."""
     if not text:
         return False
-    bounded = text[:MAX_RAW_SCAN]
-    stripped = "".join(ch for ch in bounded if not _is_invisible_or_control(ch))
-    normalized = " ".join(unicodedata.normalize("NFKC", stripped).split())
-    return bool(_INSTRUCTION_RE.search(normalized))
+    normalized = normalize_nfkc(text)
+    folded = " ".join(fold_homoglyphs(text).split())
+    return bool(_INSTRUCTION_RE.search(normalized) or _INSTRUCTION_RE.search(folded))
 
 
 def clean(text: object, *, max_len: int = MAX_LEN) -> dict[str, Any]:
@@ -91,14 +183,17 @@ def clean(text: object, *, max_len: int = MAX_LEN) -> dict[str, Any]:
         if "truncated" not in flags:
             flags.append("truncated")
 
-    # Run detection regexes against NFKC-normalized text to defeat fullwidth/homoglyph bypasses.
+    # Run detection regexes against NFKC-normalized + homoglyph-folded text to defeat evasions.
     nfkc = unicodedata.normalize("NFKC", result)
-    if _LINK_RE.search(nfkc):
+    folded = nfkc.translate(_HOMOGLYPH_MAP)
+    if _LINK_RE.search(nfkc) or _LINK_RE.search(folded):
         flags.append("link")
-    if _MIGRATION_RE.search(nfkc):
+    if _MIGRATION_RE.search(nfkc) or _MIGRATION_RE.search(folded):
         flags.append("phishing_migration_wording")
-    if _INSTRUCTION_RE.search(nfkc):
+    if _INSTRUCTION_RE.search(nfkc) or _INSTRUCTION_RE.search(folded):
         flags.append("instruction_like")
+    if has_confusable_homoglyphs(result):
+        flags.append("mixed_script_homoglyphs")
     return {"text": result, "flags": flags}
 
 

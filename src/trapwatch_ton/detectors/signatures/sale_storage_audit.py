@@ -637,10 +637,15 @@ class SaleStorageAuditDetector(BaseDetector):
                     )
             except ToncenterError:
                 raise
-            except Exception:
+            except Exception as exc:
                 logger.exception(
                     "sig_sale_storage_audit failed on trace %s (block %s)",
                     trace.trace_id,
                     block.mc_seqno,
+                )
+                ctx.report_error(
+                    self.detector_id,
+                    f"trace:{trace.trace_id}",
+                    f"{type(exc).__name__}: {exc}",
                 )
         return findings

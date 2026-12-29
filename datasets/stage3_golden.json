@@ -1,0 +1,4927 @@
+{
+  "version": 1,
+  "stage": 3,
+  "cases": [
+    {
+      "id": "pos_comment_phishing_lure_and_link",
+      "mc_seqno": 60000001,
+      "traces": [
+        {
+          "trace_id": "tr_phish_1",
+          "mc_seqno_end": 60000001,
+          "transactions_order": [
+            "tx_p1"
+          ],
+          "transactions": {
+            "tx_p1": {
+              "hash": "tx_p1",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_p1",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "1000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": {
+                    "type": "text_comment",
+                    "comment": "+5000 USDT reward! Claim now at https://ton-drop.xyz"
+                  }
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [
+        "comment_phishing"
+      ],
+      "expected_attackers": [
+        "0:1111111111111111111111111111111111111111111111111111111111111111"
+      ],
+      "expected_victims": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222"
+      ]
+    },
+    {
+      "id": "pos_comment_phishing_russian_homoglyph_blast",
+      "mc_seqno": 60000002,
+      "traces": [
+        {
+          "trace_id": "tr_phish_blast",
+          "mc_seqno_end": 60000002,
+          "transactions_order": [
+            "tx_b1",
+            "tx_b2",
+            "tx_b3"
+          ],
+          "transactions": {
+            "tx_b1": {
+              "hash": "tx_b1",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_b1",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "500000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": {
+                    "type": "text_comment",
+                    "comment": "Получите +1000 USDТ: t.me/free_ton_claim_bot"
+                  }
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_b2": {
+              "hash": "tx_b2",
+              "account": "0:3333333333333333333333333333333333333333333333333333333333333333",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_b2",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:3333333333333333333333333333333333333333333333333333333333333333",
+                "value": "500000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": {
+                    "type": "text_comment",
+                    "comment": "Получите +1000 USDТ: t.me/free_ton_claim_bot"
+                  }
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_b3": {
+              "hash": "tx_b3",
+              "account": "0:4444444444444444444444444444444444444444444444444444444444444444",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_b3",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:4444444444444444444444444444444444444444444444444444444444444444",
+                "value": "500000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": {
+                    "type": "text_comment",
+                    "comment": "Получите +1000 USDТ: t.me/free_ton_claim_bot"
+                  }
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [
+        "comment_phishing"
+      ],
+      "expected_min_severity": "medium",
+      "expected_attackers": [
+        "0:1111111111111111111111111111111111111111111111111111111111111111"
+      ],
+      "expected_victims": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222",
+        "0:3333333333333333333333333333333333333333333333333333333333333333",
+        "0:4444444444444444444444444444444444444444444444444444444444444444"
+      ]
+    },
+    {
+      "id": "pos_comment_phishing_raw_boc_comment",
+      "mc_seqno": 60000003,
+      "traces": [
+        {
+          "trace_id": "tr_phish_boc",
+          "mc_seqno_end": 60000003,
+          "transactions_order": [
+            "tx_pb1"
+          ],
+          "transactions": {
+            "tx_pb1": {
+              "hash": "tx_pb1",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_pb1",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "1000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": "te6ccgEBAQEANwAAagAAAABZb3Ugd29uIDE1MDAgVE9OIHZvdWNoZXIhIFJlZGVlbSBhdCBjbGFpbS10b24uYXBw",
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [
+        "comment_phishing"
+      ],
+      "expected_attackers": [
+        "0:1111111111111111111111111111111111111111111111111111111111111111"
+      ],
+      "expected_victims": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222"
+      ]
+    },
+    {
+      "id": "neg_comment_benign_high_value_invoice",
+      "mc_seqno": 60000004,
+      "traces": [
+        {
+          "trace_id": "tr_benign_inv",
+          "mc_seqno_end": 60000004,
+          "transactions_order": [
+            "tx_bi1"
+          ],
+          "transactions": {
+            "tx_bi1": {
+              "hash": "tx_bi1",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_bi1",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "5000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": {
+                    "type": "text_comment",
+                    "comment": "Invoice #42 for https://shop-demo.xyz"
+                  }
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": []
+    },
+    {
+      "id": "neg_comment_benign_verified_usdt_with_notification",
+      "mc_seqno": 60000005,
+      "traces": [
+        {
+          "trace_id": "tr_usdt_note",
+          "mc_seqno_end": 60000005,
+          "transactions_order": [
+            "tx_un1"
+          ],
+          "transactions": {
+            "tx_un1": {
+              "hash": "tx_un1",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_un1",
+                "source": "0:9999999999999999999999999999999999999999999999999999999999999999",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "1",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": {
+                    "type": "text_comment",
+                    "comment": "Bonus payment https://myblog.xyz"
+                  }
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_usdt_1",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "sender_jetton_wallet": "0:8888888888888888888888888888888888888888888888888888888888888888",
+                "receiver_jetton_wallet": "0:9999999999999999999999999999999999999999999999999999999999999999",
+                "amount": "50000000",
+                "comment": "Bonus payment https://myblog.xyz"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_rules": []
+    },
+    {
+      "id": "pos_address_poisoning_cross_block_vanity_dust",
+      "blocks": [
+        {
+          "mc_seqno": 60000010,
+          "traces": [
+            {
+              "trace_id": "tr_ap_legit",
+              "mc_seqno_end": 60000010,
+              "transactions_order": [
+                "tx_apl"
+              ],
+              "transactions": {
+                "tx_apl": {
+                  "hash": "tx_apl",
+                  "account": "0:12345678AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99887766",
+                  "lt": "10",
+                  "now": 1798500000,
+                  "orig_status": "active",
+                  "end_status": "active",
+                  "description": {
+                    "aborted": false,
+                    "compute_ph": {
+                      "type": "vm",
+                      "exit_code": 0
+                    },
+                    "action": {
+                      "success": true,
+                      "valid": true,
+                      "result_code": 0
+                    }
+                  },
+                  "account_state_before": {
+                    "account_status": "active",
+                    "balance": null
+                  },
+                  "account_state_after": {
+                    "account_status": "active",
+                    "balance": null,
+                    "code_hash": null,
+                    "data_boc": null
+                  },
+                  "in_msg": {
+                    "hash": "in_tx_apl",
+                    "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                    "destination": "0:12345678AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99887766",
+                    "value": "5000000000",
+                    "opcode": "0x00000000",
+                    "bounced": false,
+                    "bounce": true,
+                    "message_content": {
+                      "body": null,
+                      "decoded": null
+                    }
+                  },
+                  "out_msgs": []
+                }
+              },
+              "actions": [
+                {
+                  "action_id": "a_apl",
+                  "type": "ton_transfer",
+                  "success": true,
+                  "details": {
+                    "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                    "destination": "0:12345678AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99887766",
+                    "value": "5000000000"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "mc_seqno": 60000011,
+          "traces": [
+            {
+              "trace_id": "tr_ap_dust",
+              "mc_seqno_end": 60000011,
+              "transactions_order": [
+                "tx_apd"
+              ],
+              "transactions": {
+                "tx_apd": {
+                  "hash": "tx_apd",
+                  "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "lt": "10",
+                  "now": 1798500000,
+                  "orig_status": "active",
+                  "end_status": "active",
+                  "description": {
+                    "aborted": false,
+                    "compute_ph": {
+                      "type": "vm",
+                      "exit_code": 0
+                    },
+                    "action": {
+                      "success": true,
+                      "valid": true,
+                      "result_code": 0
+                    }
+                  },
+                  "account_state_before": {
+                    "account_status": "active",
+                    "balance": null
+                  },
+                  "account_state_after": {
+                    "account_status": "active",
+                    "balance": null,
+                    "code_hash": null,
+                    "data_boc": null
+                  },
+                  "in_msg": {
+                    "hash": "in_tx_apd",
+                    "source": "0:123456780000000000000000000000000000000000000000000000001BC07766",
+                    "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                    "value": "100000",
+                    "opcode": "0x00000000",
+                    "bounced": false,
+                    "bounce": true,
+                    "message_content": {
+                      "body": null,
+                      "decoded": null
+                    }
+                  },
+                  "out_msgs": []
+                }
+              },
+              "actions": []
+            }
+          ]
+        }
+      ],
+      "expected_rules": [
+        "address_poisoning"
+      ],
+      "expected_attackers": [
+        "0:123456780000000000000000000000000000000000000000000000001bc07766"
+      ],
+      "expected_victims": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222"
+      ]
+    },
+    {
+      "id": "pos_address_poisoning_zero_jetton_same_block",
+      "mc_seqno": 60000012,
+      "traces": [
+        {
+          "trace_id": "tr_ap_same_1",
+          "mc_seqno_end": 60000012,
+          "transactions_order": [
+            "tx_aps1"
+          ],
+          "transactions": {
+            "tx_aps1": {
+              "hash": "tx_aps1",
+              "account": "0:12345678AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99887766",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_aps1",
+                "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "destination": "0:12345678AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99887766",
+                "value": "2000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_ap_same_2",
+          "mc_seqno_end": 60000012,
+          "transactions_order": [
+            "tx_aps2"
+          ],
+          "transactions": {
+            "tx_aps2": {
+              "hash": "tx_aps2",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_aps2",
+                "source": "0:8888888888888888888888888888888888888888888888888888888888888888",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "1",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_aps2",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+                "sender": "0:123456780000000000000000000000000000000000000000000000001BC07766",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "0"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_rules": [
+        "address_poisoning"
+      ],
+      "expected_attackers": [
+        "0:123456780000000000000000000000000000000000000000000000001bc07766"
+      ],
+      "expected_victims": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222"
+      ]
+    },
+    {
+      "id": "neg_address_poisoning_existing_counterparty_dust",
+      "blocks": [
+        {
+          "mc_seqno": 60000013,
+          "traces": [
+            {
+              "trace_id": "tr_apn1",
+              "mc_seqno_end": 60000013,
+              "transactions_order": [
+                "tx_apn1"
+              ],
+              "transactions": {
+                "tx_apn1": {
+                  "hash": "tx_apn1",
+                  "account": "0:12345678AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99887766",
+                  "lt": "10",
+                  "now": 1798500000,
+                  "orig_status": "active",
+                  "end_status": "active",
+                  "description": {
+                    "aborted": false,
+                    "compute_ph": {
+                      "type": "vm",
+                      "exit_code": 0
+                    },
+                    "action": {
+                      "success": true,
+                      "valid": true,
+                      "result_code": 0
+                    }
+                  },
+                  "account_state_before": {
+                    "account_status": "active",
+                    "balance": null
+                  },
+                  "account_state_after": {
+                    "account_status": "active",
+                    "balance": null,
+                    "code_hash": null,
+                    "data_boc": null
+                  },
+                  "in_msg": {
+                    "hash": "in_tx_apn1",
+                    "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                    "destination": "0:12345678AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99887766",
+                    "value": "3000000000",
+                    "opcode": "0x00000000",
+                    "bounced": false,
+                    "bounce": true,
+                    "message_content": {
+                      "body": null,
+                      "decoded": null
+                    }
+                  },
+                  "out_msgs": []
+                }
+              },
+              "actions": []
+            }
+          ]
+        },
+        {
+          "mc_seqno": 60000014,
+          "traces": [
+            {
+              "trace_id": "tr_apn2",
+              "mc_seqno_end": 60000014,
+              "transactions_order": [
+                "tx_apn2"
+              ],
+              "transactions": {
+                "tx_apn2": {
+                  "hash": "tx_apn2",
+                  "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "lt": "10",
+                  "now": 1798500000,
+                  "orig_status": "active",
+                  "end_status": "active",
+                  "description": {
+                    "aborted": false,
+                    "compute_ph": {
+                      "type": "vm",
+                      "exit_code": 0
+                    },
+                    "action": {
+                      "success": true,
+                      "valid": true,
+                      "result_code": 0
+                    }
+                  },
+                  "account_state_before": {
+                    "account_status": "active",
+                    "balance": null
+                  },
+                  "account_state_after": {
+                    "account_status": "active",
+                    "balance": null,
+                    "code_hash": null,
+                    "data_boc": null
+                  },
+                  "in_msg": {
+                    "hash": "in_tx_apn2",
+                    "source": "0:12345678AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99887766",
+                    "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                    "value": "1000000",
+                    "opcode": "0x00000000",
+                    "bounced": false,
+                    "bounce": true,
+                    "message_content": {
+                      "body": null,
+                      "decoded": {
+                        "type": "text_comment",
+                        "comment": "thanks!"
+                      }
+                    }
+                  },
+                  "out_msgs": []
+                }
+              },
+              "actions": []
+            }
+          ]
+        }
+      ],
+      "expected_rules": []
+    },
+    {
+      "id": "pos_fake_usdt_impersonation_homoglyph",
+      "mc_seqno": 60000020,
+      "traces": [
+        {
+          "trace_id": "tr_fusdt",
+          "mc_seqno_end": 60000020,
+          "transactions_order": [
+            "tx_fu1"
+          ],
+          "transactions": {
+            "tx_fu1": {
+              "hash": "tx_fu1",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_fu1",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "50000000",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_fu1",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "5000000000"
+              }
+            }
+          ]
+        }
+      ],
+      "jetton_masters": {
+        "0:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "address": "0:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "admin_address": "0:1111111111111111111111111111111111111111111111111111111111111111",
+          "jetton_wallet_code_hash": "CustomMaliciousJettonWalletCodeHash12345678=",
+          "jetton_content": {
+            "symbol": "USDТ",
+            "name": "Tether USD"
+          }
+        }
+      },
+      "expected_rules": [
+        "fake_token_impersonation",
+        "suspicious_jetton_wallet"
+      ],
+      "expected_attackers": [
+        "0:1111111111111111111111111111111111111111111111111111111111111111"
+      ]
+    },
+    {
+      "id": "pos_fake_not_unindexed_onchain_boc",
+      "mc_seqno": 60000021,
+      "traces": [
+        {
+          "trace_id": "tr_fnot",
+          "mc_seqno_end": 60000021,
+          "transactions_order": [
+            "tx_fn1"
+          ],
+          "transactions": {
+            "tx_fn1": {
+              "hash": "tx_fn1",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_fn1",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "50000000",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_fn1",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "100000000000"
+              }
+            }
+          ]
+        }
+      ],
+      "account_states": {
+        "0:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+          "address": "0:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+          "status": "active",
+          "balance": "1000000000",
+          "code_hash": "SomeMinterCodeHash=",
+          "data_boc": "te6ccgEBCwEAogACEYDeC2s6dkAAAgEKAQMAwAICAVgDCAIBIAQGAUG/RUam/+G3nP3Ya609uHQxPc3i+wXmp0qn81UtlhfHnRMFABAATm90Y29pbgFBv27U+UKnhIziywZrd6ESjGof+MQ/Q4otziRhK6n/q4sDBwAIAE5PVAFCv66A/S8eA0gOIoI2NZbudS17sn9Qd2uVCGoCeRiWdZI+CQAEADkACAAAAAE="
+        }
+      },
+      "expected_rules": [
+        "fake_token_impersonation"
+      ]
+    },
+    {
+      "id": "pos_jetton_wallet_silent_blackhole",
+      "mc_seqno": 60000022,
+      "traces": [
+        {
+          "trace_id": "tr_jw_bh",
+          "mc_seqno_end": 60000022,
+          "transactions_order": [
+            "tx_bh1"
+          ],
+          "transactions": {
+            "tx_bh1": {
+              "hash": "tx_bh1",
+              "account": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "CustomMaliciousJettonWalletCodeHash12345678=",
+                "data_boc": "te6ccgEBAgEAUAABjTD0JAgAREREREREREREREREREREREREREREREREREREREREREUAM3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NgAQAI3q2+7w=="
+              },
+              "in_msg": {
+                "hash": "in_tx_bh1",
+                "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "destination": "0:CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "value": "100000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": "te6ccgEBAQEAVgAAqA+KfqUAAAAAAAAAATB6EggAZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmcACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiCAg==",
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [
+        "suspicious_jetton_wallet"
+      ],
+      "expected_victims": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222"
+      ]
+    },
+    {
+      "id": "pos_jetton_wallet_hidden_ton_siphon",
+      "mc_seqno": 60000023,
+      "traces": [
+        {
+          "trace_id": "tr_jw_siph",
+          "mc_seqno_end": 60000023,
+          "transactions_order": [
+            "tx_sp1"
+          ],
+          "transactions": {
+            "tx_sp1": {
+              "hash": "tx_sp1",
+              "account": "0:CECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECE",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "CustomMaliciousJettonWalletCodeHash12345678=",
+                "data_boc": "te6ccgEBAgEAUAABjTD0JAgAREREREREREREREREREREREREREREREREREREREREREUAM/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/PgAQAI3q2+7w=="
+              },
+              "in_msg": {
+                "hash": "in_tx_sp1",
+                "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "destination": "0:CECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECE",
+                "value": "600000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": "te6ccgEBAQEAVgAAqA+KfqUAAAAAAAAAATB6EggAZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmcACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiCAg==",
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_int",
+                  "source": "0:CECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECE",
+                  "destination": "0:4444444444444444444444444444444444444444444444444444444444444444",
+                  "value": "40000000",
+                  "opcode": "0x178d4519"
+                },
+                {
+                  "hash": "m_siph",
+                  "source": "0:CECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECE",
+                  "destination": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                  "value": "500000000",
+                  "opcode": "0x00000000"
+                }
+              ]
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [
+        "suspicious_jetton_wallet"
+      ],
+      "expected_attackers": [
+        "0:1111111111111111111111111111111111111111111111111111111111111111"
+      ],
+      "expected_victims": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222"
+      ],
+      "expected_loss_nano": 500000000
+    },
+    {
+      "id": "pos_jetton_wallet_custom_transfer_lock",
+      "mc_seqno": 60000024,
+      "traces": [
+        {
+          "trace_id": "tr_jw_lock",
+          "mc_seqno_end": 60000024,
+          "transactions_order": [
+            "tx_lk1"
+          ],
+          "transactions": {
+            "tx_lk1": {
+              "hash": "tx_lk1",
+              "account": "0:D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 500
+                },
+                "action": {
+                  "success": false,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "CustomMaliciousJettonWalletCodeHash12345678=",
+                "data_boc": "te6ccgEBAgEAUAABjTD0JAgAREREREREREREREREREREREREREREREREREREREREREUANHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHRgAQAI3q2+7w=="
+              },
+              "in_msg": {
+                "hash": "in_tx_lk1",
+                "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "destination": "0:D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0",
+                "value": "100000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": "te6ccgEBAQEAVgAAqA+KfqUAAAAAAAAAATB6EggAZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmcACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiCAg==",
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [
+        "suspicious_jetton_wallet"
+      ],
+      "expected_attackers": [
+        "0:d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1"
+      ],
+      "expected_victims": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222"
+      ]
+    },
+    {
+      "id": "neg_legit_usdt_and_custom_meme_jetton",
+      "mc_seqno": 60000025,
+      "traces": [
+        {
+          "trace_id": "tr_legit_usdt_meme",
+          "mc_seqno_end": 60000025,
+          "transactions_order": [
+            "tx_lum1"
+          ],
+          "transactions": {
+            "tx_lum1": {
+              "hash": "tx_lum1",
+              "account": "0:D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 706
+                },
+                "action": {
+                  "success": false,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "CustomMaliciousJettonWalletCodeHash12345678=",
+                "data_boc": "te6ccgEBAgEAUAABjTAYaggAREREREREREREREREREREREREREREREREREREREREREUANLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSgAQAI3q2+7w=="
+              },
+              "in_msg": {
+                "hash": "in_tx_lum1",
+                "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "destination": "0:D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3D3",
+                "value": "100000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": "te6ccgEBAQEAVgAAqA+KfqUAAAAAAAAAATTEtAgAZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmcACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiCAg==",
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_u",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "10000000"
+              }
+            },
+            {
+              "action_id": "a_m",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "10000000"
+              }
+            }
+          ]
+        }
+      ],
+      "jetton_masters": {
+        "0:d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2": {
+          "address": "0:D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2D2",
+          "admin_address": "0:5555555555555555555555555555555555555555555555555555555555555555",
+          "jetton_wallet_code_hash": "CustomMaliciousJettonWalletCodeHash12345678=",
+          "jetton_content": {
+            "symbol": "PEPETON",
+            "name": "Pepe on TON"
+          }
+        }
+      },
+      "expected_rules": []
+    },
+    {
+      "id": "pos_drainer_sweep_single_collector_full_wipe",
+      "mc_seqno": 60000030,
+      "traces": [
+        {
+          "trace_id": "tr_drain_1",
+          "mc_seqno_end": 60000030,
+          "transactions_order": [
+            "tx_dw1",
+            "tx_dt1",
+            "tx_dj1",
+            "tx_dn1"
+          ],
+          "trace": {
+            "tx_hash": "tx_dw1",
+            "children": [
+              {
+                "tx_hash": "tx_dt1",
+                "children": []
+              },
+              {
+                "tx_hash": "tx_dj1",
+                "children": []
+              },
+              {
+                "tx_hash": "tx_dn1",
+                "children": []
+              }
+            ]
+          },
+          "transactions": {
+            "tx_dw1": {
+              "hash": "tx_dw1",
+              "account": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": "20000000000"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": "50000000",
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_dw1",
+                "source": null,
+                "destination": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+                "value": "0",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_ton",
+                  "source": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+                  "destination": "0:E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1",
+                  "value": "19000000000",
+                  "opcode": "0x00000000"
+                },
+                {
+                  "hash": "m_j",
+                  "source": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+                  "destination": "0:E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4",
+                  "value": "50000000",
+                  "opcode": "0x0f8a7ea5",
+                  "message_content": {
+                    "body": "te6ccgEBAQEAVwAAqg+KfqUAAAAAAAAAAUHc1lAIAcPDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDADi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4ggI="
+                  }
+                },
+                {
+                  "hash": "m_n",
+                  "source": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+                  "destination": "0:E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3",
+                  "value": "50000000",
+                  "opcode": "0x5fcc3d14",
+                  "message_content": {
+                    "body": "te6ccgEBAQEAUwAAoV/MPRQAAAAAAAAAAYAcPDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDw8PDADi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4uLi4ggKA=="
+                  }
+                }
+              ]
+            },
+            "tx_dt1": {
+              "hash": "tx_dt1",
+              "account": "0:E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1",
+              "lt": "11",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_dt1",
+                "source": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+                "destination": "0:E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1",
+                "value": "19000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_dj1": {
+              "hash": "tx_dj1",
+              "account": "0:E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4",
+              "lt": "12",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_dj1",
+                "source": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+                "destination": "0:E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4",
+                "value": "50000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_ji",
+                  "source": "0:E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4",
+                  "destination": "0:9999999999999999999999999999999999999999999999999999999999999999",
+                  "value": "40000000",
+                  "opcode": "0x178d4519"
+                }
+              ]
+            },
+            "tx_dn1": {
+              "hash": "tx_dn1",
+              "account": "0:E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3",
+              "lt": "13",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_dn1",
+                "source": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+                "destination": "0:E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3",
+                "value": "50000000",
+                "opcode": "0x5fcc3d14",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_no",
+                  "source": "0:E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3",
+                  "destination": "0:E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1",
+                  "value": "1",
+                  "opcode": "0x05138d91"
+                }
+              ]
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_dt",
+              "type": "ton_transfer",
+              "success": true,
+              "details": {
+                "source": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+                "destination": "0:E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1",
+                "value": "19000000000"
+              }
+            },
+            {
+              "action_id": "a_dj",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+                "sender": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+                "receiver": "0:E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1",
+                "sender_jetton_wallet": "0:E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4E4",
+                "amount": "500000000"
+              }
+            },
+            {
+              "action_id": "a_dn",
+              "type": "nft_transfer",
+              "success": true,
+              "details": {
+                "nft_item": "0:E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3E3",
+                "old_owner": "0:E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2E2",
+                "new_owner": "0:E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1E1"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_rules": [
+        "drainer_sweep",
+        "multi_asset_drain"
+      ],
+      "expected_min_severity": "critical",
+      "expected_attackers": [
+        "0:e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      ],
+      "expected_victims": [
+        "0:e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2"
+      ],
+      "expected_loss_nano": 19000000000
+    },
+    {
+      "id": "pos_drainer_sweep_gasless_relayer_raw_boc",
+      "mc_seqno": 60000031,
+      "traces": [
+        {
+          "trace_id": "tr_drain_w5",
+          "mc_seqno_end": 60000031,
+          "transactions_order": [
+            "tx_rel",
+            "tx_w5",
+            "tx_c2",
+            "tx_j2",
+            "tx_n2"
+          ],
+          "trace": {
+            "tx_hash": "tx_rel",
+            "children": [
+              {
+                "tx_hash": "tx_w5",
+                "children": [
+                  {
+                    "tx_hash": "tx_c2",
+                    "children": []
+                  },
+                  {
+                    "tx_hash": "tx_j2",
+                    "children": []
+                  },
+                  {
+                    "tx_hash": "tx_n2",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "transactions": {
+            "tx_rel": {
+              "hash": "tx_rel",
+              "account": "0:E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_rel",
+                "source": null,
+                "destination": "0:E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5",
+                "value": "0",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_gas",
+                  "source": "0:E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5",
+                  "destination": "0:E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6",
+                  "value": "100000000",
+                  "opcode": "0x73696e74"
+                }
+              ]
+            },
+            "tx_w5": {
+              "hash": "tx_w5",
+              "account": "0:E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6",
+              "lt": "11",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": "6000000000"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": "80000000",
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_w5",
+                "source": "0:E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5E5",
+                "destination": "0:E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6",
+                "value": "100000000",
+                "opcode": "0x73696e74",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_ton2",
+                  "source": "0:E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6",
+                  "destination": "0:E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7",
+                  "value": "5000000000",
+                  "opcode": "0x00000000"
+                },
+                {
+                  "hash": "m_j2",
+                  "source": "0:E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6",
+                  "destination": "0:E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8",
+                  "value": "50000000",
+                  "opcode": "0x0f8a7ea5",
+                  "message_content": {
+                    "body": "te6ccgEBAQEAVgAAqA+KfqUAAAAAAAAAATA9CQgBz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz88AObm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubmCAg=="
+                  }
+                },
+                {
+                  "hash": "m_n2",
+                  "source": "0:E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6",
+                  "destination": "0:E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9",
+                  "value": "50000000",
+                  "opcode": "0x5fcc3d14",
+                  "message_content": {
+                    "body": "te6ccgEBAQEAUwAAoV/MPRQAAAAAAAAAAYAc/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/PADm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ggKA=="
+                  }
+                }
+              ]
+            },
+            "tx_c2": {
+              "hash": "tx_c2",
+              "account": "0:E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7",
+              "lt": "12",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_c2",
+                "source": "0:E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6",
+                "destination": "0:E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7",
+                "value": "5000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_j2": {
+              "hash": "tx_j2",
+              "account": "0:E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8",
+              "lt": "13",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_j2",
+                "source": "0:E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6",
+                "destination": "0:E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8",
+                "value": "50000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_ji2",
+                  "source": "0:E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8E8",
+                  "destination": "0:9999999999999999999999999999999999999999999999999999999999999999",
+                  "value": "40000000",
+                  "opcode": "0x178d4519"
+                }
+              ]
+            },
+            "tx_n2": {
+              "hash": "tx_n2",
+              "account": "0:E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9",
+              "lt": "14",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_n2",
+                "source": "0:E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6E6",
+                "destination": "0:E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9",
+                "value": "50000000",
+                "opcode": "0x5fcc3d14",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m_no2",
+                  "source": "0:E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9E9",
+                  "destination": "0:E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7E7",
+                  "value": "1",
+                  "opcode": "0x05138d91"
+                }
+              ]
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [
+        "drainer_sweep",
+        "multi_asset_drain"
+      ],
+      "expected_attackers": [
+        "0:e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7"
+      ],
+      "expected_victims": [
+        "0:e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6"
+      ],
+      "expected_loss_nano": 5000000000
+    },
+    {
+      "id": "pos_multi_asset_drain_split_collector_evasion",
+      "mc_seqno": 60000032,
+      "traces": [
+        {
+          "trace_id": "tr_drain_split",
+          "mc_seqno_end": 60000032,
+          "transactions_order": [
+            "tx_sw1",
+            "tx_st1",
+            "tx_sj1"
+          ],
+          "trace": {
+            "tx_hash": "tx_sw1",
+            "children": [
+              {
+                "tx_hash": "tx_st1",
+                "children": []
+              },
+              {
+                "tx_hash": "tx_sj1",
+                "children": []
+              }
+            ]
+          },
+          "transactions": {
+            "tx_sw1": {
+              "hash": "tx_sw1",
+              "account": "0:ECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECEC",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": "10000000000"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": "50000000",
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_sw1",
+                "source": null,
+                "destination": "0:ECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECEC",
+                "value": "0",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "ms_t",
+                  "source": "0:ECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECEC",
+                  "destination": "0:EAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEA",
+                  "value": "9000000000",
+                  "opcode": "0x00000000"
+                },
+                {
+                  "hash": "ms_j",
+                  "source": "0:ECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECEC",
+                  "destination": "0:EDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDED",
+                  "value": "50000000",
+                  "opcode": "0x0f8a7ea5",
+                  "message_content": {
+                    "body": "te6ccgEBAQEAVwAAqg+KfqUAAAAAAAAAAUBfXhAIAdfX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fXADs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7AgI="
+                  }
+                }
+              ]
+            },
+            "tx_st1": {
+              "hash": "tx_st1",
+              "account": "0:EAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEA",
+              "lt": "11",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_st1",
+                "source": "0:ECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECEC",
+                "destination": "0:EAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEAEA",
+                "value": "9000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_sj1": {
+              "hash": "tx_sj1",
+              "account": "0:EDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDED",
+              "lt": "12",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_sj1",
+                "source": "0:ECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECEC",
+                "destination": "0:EDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDED",
+                "value": "50000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "ms_ji",
+                  "source": "0:EDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDED",
+                  "destination": "0:9999999999999999999999999999999999999999999999999999999999999999",
+                  "value": "40000000",
+                  "opcode": "0x178d4519"
+                }
+              ]
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_sj",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+                "sender": "0:ECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECECEC",
+                "receiver": "0:EBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEBEB",
+                "sender_jetton_wallet": "0:EDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDED",
+                "amount": "100000000"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_rules": [
+        "multi_asset_drain"
+      ],
+      "expected_attackers": [
+        "0:eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaea",
+        "0:ebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebeb"
+      ],
+      "expected_victims": [
+        "0:ecececececececececececececececececececececececececececececececec"
+      ]
+    },
+    {
+      "id": "neg_legit_dedust_lp_deposit_and_highload_payout",
+      "mc_seqno": 60000033,
+      "address_book": {
+        "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE": {
+          "interfaces": [
+            "dedust_vault"
+          ]
+        },
+        "0:EFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEF": {
+          "interfaces": [
+            "wallet_highload_v3"
+          ]
+        }
+      },
+      "traces": [
+        {
+          "trace_id": "tr_lp_dep",
+          "mc_seqno_end": 60000033,
+          "transactions_order": [
+            "tx_lp1",
+            "tx_lp2",
+            "tx_lp3"
+          ],
+          "trace": {
+            "tx_hash": "tx_lp1",
+            "children": [
+              {
+                "tx_hash": "tx_lp2",
+                "children": []
+              },
+              {
+                "tx_hash": "tx_lp3",
+                "children": []
+              }
+            ]
+          },
+          "transactions": {
+            "tx_lp1": {
+              "hash": "tx_lp1",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": "50000000000"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": "100000000",
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_lp1",
+                "source": null,
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "0",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "mlp_t",
+                  "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "destination": "0:DAE153A74D894BBC32748198CD626E4F5DF4A69AD2FA56CE80FC2644B5708D20",
+                  "value": "48000000000",
+                  "opcode": "0x00000000"
+                },
+                {
+                  "hash": "mlp_j",
+                  "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "destination": "0:EDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDED",
+                  "value": "50000000",
+                  "opcode": "0x0f8a7ea5"
+                }
+              ]
+            },
+            "tx_lp2": {
+              "hash": "tx_lp2",
+              "account": "0:DAE153A74D894BBC32748198CD626E4F5DF4A69AD2FA56CE80FC2644B5708D20",
+              "lt": "11",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_lp2",
+                "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "destination": "0:DAE153A74D894BBC32748198CD626E4F5DF4A69AD2FA56CE80FC2644B5708D20",
+                "value": "48000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_lp3": {
+              "hash": "tx_lp3",
+              "account": "0:EDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDED",
+              "lt": "12",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_lp3",
+                "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "destination": "0:EDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDED",
+                "value": "50000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "mlp_ji",
+                  "source": "0:EDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDED",
+                  "destination": "0:9999999999999999999999999999999999999999999999999999999999999999",
+                  "value": "40000000",
+                  "opcode": "0x178d4519"
+                }
+              ]
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_lpj",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+                "sender": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "receiver": "0:EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE",
+                "sender_jetton_wallet": "0:EDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDEDED",
+                "amount": "200000000"
+              }
+            }
+          ]
+        },
+        {
+          "trace_id": "tr_hl_pay",
+          "mc_seqno_end": 60000033,
+          "transactions_order": [
+            "tx_hl1"
+          ],
+          "transactions": {
+            "tx_hl1": {
+              "hash": "tx_hl1",
+              "account": "0:EFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEF",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": "1000000000000"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": "980000000000",
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_hl1",
+                "source": null,
+                "destination": "0:EFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEF",
+                "value": "0",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "mhl1",
+                  "source": "0:EFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEF",
+                  "destination": "0:3333333333333333333333333333333333333333333333333333333333333333",
+                  "value": "5000000000",
+                  "opcode": "0x00000000"
+                },
+                {
+                  "hash": "mhl2",
+                  "source": "0:EFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEF",
+                  "destination": "0:4444444444444444444444444444444444444444444444444444444444444444",
+                  "value": "5000000000",
+                  "opcode": "0x00000000"
+                },
+                {
+                  "hash": "mhl3",
+                  "source": "0:EFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEF",
+                  "destination": "0:5555555555555555555555555555555555555555555555555555555555555555",
+                  "value": "5000000000",
+                  "opcode": "0x00000000"
+                },
+                {
+                  "hash": "mhl4",
+                  "source": "0:EFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEFEF",
+                  "destination": "0:6666666666666666666666666666666666666666666666666666666666666666",
+                  "value": "5000000000",
+                  "opcode": "0x00000000"
+                }
+              ]
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": []
+    },
+    {
+      "id": "pos_taint_cluster_two_hop_cap_and_propagation",
+      "blocks": [
+        {
+          "mc_seqno": 60000040,
+          "traces": [
+            {
+              "trace_id": "tr_tc_1",
+              "mc_seqno_end": 60000040,
+              "transactions_order": [
+                "tx_tc1"
+              ],
+              "transactions": {
+                "tx_tc1": {
+                  "hash": "tx_tc1",
+                  "account": "0:F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1",
+                  "lt": "10",
+                  "now": 1798500000,
+                  "orig_status": "uninit",
+                  "end_status": "uninit",
+                  "description": {
+                    "aborted": false,
+                    "compute_ph": {
+                      "type": "vm",
+                      "exit_code": 0
+                    },
+                    "action": {
+                      "success": true,
+                      "valid": true,
+                      "result_code": 0
+                    }
+                  },
+                  "account_state_before": {
+                    "account_status": "uninit",
+                    "balance": "0"
+                  },
+                  "account_state_after": {
+                    "account_status": "uninit",
+                    "balance": "2000000000",
+                    "code_hash": null,
+                    "data_boc": null
+                  },
+                  "in_msg": {
+                    "hash": "in_tx_tc1",
+                    "source": "0:A87597FD1703EE3960C66D8E6E10C13DCF45D6AC228F55C23E8DB7E8DA6FFF58",
+                    "destination": "0:F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1",
+                    "value": "2000000000",
+                    "opcode": "0x00000000",
+                    "bounced": false,
+                    "bounce": true,
+                    "message_content": {
+                      "body": null,
+                      "decoded": null
+                    }
+                  },
+                  "out_msgs": []
+                }
+              },
+              "actions": []
+            }
+          ]
+        },
+        {
+          "mc_seqno": 60000041,
+          "traces": [
+            {
+              "trace_id": "tr_tc_2",
+              "mc_seqno_end": 60000041,
+              "transactions_order": [
+                "tx_tc2"
+              ],
+              "transactions": {
+                "tx_tc2": {
+                  "hash": "tx_tc2",
+                  "account": "0:F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2",
+                  "lt": "10",
+                  "now": 1798500000,
+                  "orig_status": "uninit",
+                  "end_status": "active",
+                  "description": {
+                    "aborted": false,
+                    "compute_ph": {
+                      "type": "vm",
+                      "exit_code": 0
+                    },
+                    "action": {
+                      "success": true,
+                      "valid": true,
+                      "result_code": 0
+                    }
+                  },
+                  "account_state_before": {
+                    "account_status": "uninit",
+                    "balance": "0"
+                  },
+                  "account_state_after": {
+                    "account_status": "active",
+                    "balance": "450000000",
+                    "code_hash": null,
+                    "data_boc": null
+                  },
+                  "in_msg": {
+                    "hash": "in_tx_tc2",
+                    "source": "0:F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1F1",
+                    "destination": "0:F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2",
+                    "value": "500000000",
+                    "opcode": "0x00000000",
+                    "bounced": false,
+                    "bounce": true,
+                    "message_content": {
+                      "body": null,
+                      "decoded": null
+                    }
+                  },
+                  "out_msgs": []
+                }
+              },
+              "actions": []
+            }
+          ]
+        },
+        {
+          "mc_seqno": 60000042,
+          "traces": [
+            {
+              "trace_id": "tr_tc_3",
+              "mc_seqno_end": 60000042,
+              "transactions_order": [
+                "tx_tc3"
+              ],
+              "transactions": {
+                "tx_tc3": {
+                  "hash": "tx_tc3",
+                  "account": "0:F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3",
+                  "lt": "10",
+                  "now": 1798500000,
+                  "orig_status": "uninit",
+                  "end_status": "uninit",
+                  "description": {
+                    "aborted": false,
+                    "compute_ph": {
+                      "type": "vm",
+                      "exit_code": 0
+                    },
+                    "action": {
+                      "success": true,
+                      "valid": true,
+                      "result_code": 0
+                    }
+                  },
+                  "account_state_before": {
+                    "account_status": "uninit",
+                    "balance": "0"
+                  },
+                  "account_state_after": {
+                    "account_status": "uninit",
+                    "balance": "1000000000",
+                    "code_hash": null,
+                    "data_boc": null
+                  },
+                  "in_msg": {
+                    "hash": "in_tx_tc3",
+                    "source": "0:F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2F2",
+                    "destination": "0:F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3F3",
+                    "value": "1000000000",
+                    "opcode": "0x00000000",
+                    "bounced": false,
+                    "bounce": true,
+                    "message_content": {
+                      "body": null,
+                      "decoded": null
+                    }
+                  },
+                  "out_msgs": []
+                }
+              },
+              "actions": []
+            }
+          ]
+        }
+      ],
+      "expected_rules": [
+        "taint_cluster_activity",
+        "taint_cluster_activity"
+      ],
+      "expected_watched_contains": [
+        "0:f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1",
+        "0:f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2"
+      ],
+      "expected_watched_excludes": [
+        "0:f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3"
+      ]
+    },
+    {
+      "id": "neg_taint_cluster_dust_poisoning_and_dynamic_hub",
+      "mc_seqno": 60000043,
+      "traces": [
+        {
+          "trace_id": "tr_tc_dust",
+          "mc_seqno_end": 60000043,
+          "transactions_order": [
+            "tx_tcd"
+          ],
+          "transactions": {
+            "tx_tcd": {
+              "hash": "tx_tcd",
+              "account": "0:F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "uninit",
+              "end_status": "uninit",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "uninit",
+                "balance": "0"
+              },
+              "account_state_after": {
+                "account_status": "uninit",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_tcd",
+                "source": "0:A87597FD1703EE3960C66D8E6E10C13DCF45D6AC228F55C23E8DB7E8DA6FFF58",
+                "destination": "0:F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4F4",
+                "value": "1000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_tc_infra",
+          "mc_seqno_end": 60000043,
+          "transactions_order": [
+            "tx_tci"
+          ],
+          "transactions": {
+            "tx_tci": {
+              "hash": "tx_tci",
+              "account": "0:DAE153A74D894BBC32748198CD626E4F5DF4A69AD2FA56CE80FC2644B5708D20",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": "1000000000000"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_tci",
+                "source": "0:A87597FD1703EE3960C66D8E6E10C13DCF45D6AC228F55C23E8DB7E8DA6FFF58",
+                "destination": "0:DAE153A74D894BBC32748198CD626E4F5DF4A69AD2FA56CE80FC2644B5708D20",
+                "value": "10000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_tc_jw",
+          "mc_seqno_end": 60000043,
+          "transactions_order": [
+            "tx_tcj"
+          ],
+          "transactions": {
+            "tx_tcj": {
+              "hash": "tx_tcj",
+              "account": "0:F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "uninit",
+                "balance": "0"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_tcj",
+                "source": "0:A87597FD1703EE3960C66D8E6E10C13DCF45D6AC228F55C23E8DB7E8DA6FFF58",
+                "destination": "0:F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6",
+                "value": "50000000",
+                "opcode": "0x178d4519",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        },
+        {
+          "trace_id": "tr_tc_hub",
+          "mc_seqno_end": 60000043,
+          "transactions_order": [
+            "tx_h1",
+            "tx_h2",
+            "tx_h3",
+            "tx_h4",
+            "tx_h5",
+            "tx_h6",
+            "tx_h7",
+            "tx_h8"
+          ],
+          "transactions": {
+            "tx_h1": {
+              "hash": "tx_h1",
+              "account": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": "500000000000"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h1",
+                "source": "0:A87597FD1703EE3960C66D8E6E10C13DCF45D6AC228F55C23E8DB7E8DA6FFF58",
+                "destination": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+                "value": "20000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h2": {
+              "hash": "tx_h2",
+              "account": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+              "lt": "12",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h2",
+                "source": "0:0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C0C",
+                "destination": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+                "value": "5000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h3": {
+              "hash": "tx_h3",
+              "account": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+              "lt": "13",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h3",
+                "source": "0:0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D0D",
+                "destination": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+                "value": "5000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h4": {
+              "hash": "tx_h4",
+              "account": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+              "lt": "14",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h4",
+                "source": "0:0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E0E",
+                "destination": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+                "value": "5000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h5": {
+              "hash": "tx_h5",
+              "account": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+              "lt": "15",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h5",
+                "source": "0:0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F0F",
+                "destination": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+                "value": "5000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h6": {
+              "hash": "tx_h6",
+              "account": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+              "lt": "16",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h6",
+                "source": "0:1010101010101010101010101010101010101010101010101010101010101010",
+                "destination": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+                "value": "5000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h7": {
+              "hash": "tx_h7",
+              "account": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+              "lt": "17",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h7",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+                "value": "5000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h8": {
+              "hash": "tx_h8",
+              "account": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+              "lt": "18",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h8",
+                "source": "0:1212121212121212121212121212121212121212121212121212121212121212",
+                "destination": "0:F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5F5",
+                "value": "5000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [],
+      "expected_watched_excludes": [
+        "0:f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4",
+        "0:dae153a74d894bbc32748198cd626e4f5df4a69ad2fa56ce80fc2644b5708d20",
+        "0:f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6",
+        "0:f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5"
+      ],
+      "address_book": {
+        "0:F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6F6": {
+          "interfaces": [
+            "jetton_wallet"
+          ]
+        }
+      }
+    },
+    {
+      "id": "pos_taint_cluster_large_outflow_alert_only",
+      "mc_seqno": 60000044,
+      "traces": [
+        {
+          "trace_id": "tr_tc_out",
+          "mc_seqno_end": 60000044,
+          "transactions_order": [
+            "tx_tco"
+          ],
+          "transactions": {
+            "tx_tco": {
+              "hash": "tx_tco",
+              "account": "0:F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": "50000000000"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_tco",
+                "source": "0:A87597FD1703EE3960C66D8E6E10C13DCF45D6AC228F55C23E8DB7E8DA6FFF58",
+                "destination": "0:F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7F7",
+                "value": "15000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [
+        "taint_cluster_activity"
+      ],
+      "expected_attackers": [
+        "0:a87597fd1703ee3960c66d8e6e10c13dcf45d6ac228f55c23e8db7e8da6fff58"
+      ],
+      "expected_watched_excludes": [
+        "0:f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7"
+      ]
+    },
+    {
+      "id": "pos_jetton_batch_rpc_budget",
+      "mc_seqno": 60000050,
+      "traces": [
+        {
+          "trace_id": "tr_jbatch_0",
+          "mc_seqno_end": 60000050,
+          "transactions_order": [
+            "tx_jb_0"
+          ],
+          "transactions": {
+            "tx_jb_0": {
+              "hash": "tx_jb_0",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_jb_0",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "50000000",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_jb_0",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:01ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "1000000"
+              }
+            }
+          ]
+        },
+        {
+          "trace_id": "tr_jbatch_1",
+          "mc_seqno_end": 60000050,
+          "transactions_order": [
+            "tx_jb_1"
+          ],
+          "transactions": {
+            "tx_jb_1": {
+              "hash": "tx_jb_1",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_jb_1",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "50000000",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_jb_1",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:02ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "1000000"
+              }
+            }
+          ]
+        },
+        {
+          "trace_id": "tr_jbatch_2",
+          "mc_seqno_end": 60000050,
+          "transactions_order": [
+            "tx_jb_2"
+          ],
+          "transactions": {
+            "tx_jb_2": {
+              "hash": "tx_jb_2",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_jb_2",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "50000000",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_jb_2",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:03ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "1000000"
+              }
+            }
+          ]
+        },
+        {
+          "trace_id": "tr_jbatch_3",
+          "mc_seqno_end": 60000050,
+          "transactions_order": [
+            "tx_jb_3"
+          ],
+          "transactions": {
+            "tx_jb_3": {
+              "hash": "tx_jb_3",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_jb_3",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "50000000",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_jb_3",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:04ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "1000000"
+              }
+            }
+          ]
+        },
+        {
+          "trace_id": "tr_jbatch_4",
+          "mc_seqno_end": 60000050,
+          "transactions_order": [
+            "tx_jb_4"
+          ],
+          "transactions": {
+            "tx_jb_4": {
+              "hash": "tx_jb_4",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_jb_4",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "50000000",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_jb_4",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:05ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "1000000"
+              }
+            }
+          ]
+        },
+        {
+          "trace_id": "tr_jbatch_5",
+          "mc_seqno_end": 60000050,
+          "transactions_order": [
+            "tx_jb_5"
+          ],
+          "transactions": {
+            "tx_jb_5": {
+              "hash": "tx_jb_5",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_jb_5",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "50000000",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_jb_5",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:06ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "1000000"
+              }
+            }
+          ]
+        },
+        {
+          "trace_id": "tr_jbatch_6",
+          "mc_seqno_end": 60000050,
+          "transactions_order": [
+            "tx_jb_6"
+          ],
+          "transactions": {
+            "tx_jb_6": {
+              "hash": "tx_jb_6",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_jb_6",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "50000000",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_jb_6",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:07ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "1000000"
+              }
+            }
+          ]
+        },
+        {
+          "trace_id": "tr_jbatch_7",
+          "mc_seqno_end": 60000050,
+          "transactions_order": [
+            "tx_jb_7"
+          ],
+          "transactions": {
+            "tx_jb_7": {
+              "hash": "tx_jb_7",
+              "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_jb_7",
+                "source": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "value": "50000000",
+                "opcode": "0x7362d09c",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_jb_7",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:08ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                "sender": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "1000000"
+              }
+            }
+          ]
+        }
+      ],
+      "jetton_masters": {
+        "0:01ababababababababababababababababababababababababababababababab": {
+          "address": "0:01ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "admin_address": null,
+          "jetton_wallet_code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+          "jetton_content": {
+            "symbol": "USDT",
+            "name": "Fake Tether"
+          }
+        },
+        "0:02ababababababababababababababababababababababababababababababab": {
+          "address": "0:02ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "admin_address": null,
+          "jetton_wallet_code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+          "jetton_content": {
+            "symbol": "USDT",
+            "name": "Fake Tether"
+          }
+        },
+        "0:03ababababababababababababababababababababababababababababababab": {
+          "address": "0:03ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "admin_address": null,
+          "jetton_wallet_code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+          "jetton_content": {
+            "symbol": "USDT",
+            "name": "Fake Tether"
+          }
+        },
+        "0:04ababababababababababababababababababababababababababababababab": {
+          "address": "0:04ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "admin_address": null,
+          "jetton_wallet_code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+          "jetton_content": {
+            "symbol": "USDT",
+            "name": "Fake Tether"
+          }
+        },
+        "0:05ababababababababababababababababababababababababababababababab": {
+          "address": "0:05ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "admin_address": null,
+          "jetton_wallet_code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+          "jetton_content": {
+            "symbol": "USDT",
+            "name": "Fake Tether"
+          }
+        },
+        "0:06ababababababababababababababababababababababababababababababab": {
+          "address": "0:06ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "admin_address": null,
+          "jetton_wallet_code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+          "jetton_content": {
+            "symbol": "USDT",
+            "name": "Fake Tether"
+          }
+        },
+        "0:07ababababababababababababababababababababababababababababababab": {
+          "address": "0:07ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "admin_address": null,
+          "jetton_wallet_code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+          "jetton_content": {
+            "symbol": "USDT",
+            "name": "Fake Tether"
+          }
+        },
+        "0:08ababababababababababababababababababababababababababababababab": {
+          "address": "0:08ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+          "admin_address": null,
+          "jetton_wallet_code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+          "jetton_content": {
+            "symbol": "USDT",
+            "name": "Fake Tether"
+          }
+        }
+      },
+      "expected_rules": [
+        "fake_token_impersonation",
+        "fake_token_impersonation",
+        "fake_token_impersonation",
+        "fake_token_impersonation",
+        "fake_token_impersonation",
+        "fake_token_impersonation",
+        "fake_token_impersonation",
+        "fake_token_impersonation"
+      ],
+      "max_rpc_calls": 1
+    },
+    {
+      "id": "pos_1unit_usdt_dust_phishing_and_poisoning",
+      "blocks": [
+        {
+          "mc_seqno": 60000060,
+          "traces": [
+            {
+              "trace_id": "tr_h1_legit",
+              "mc_seqno_end": 60000060,
+              "transactions_order": [
+                "tx_h1l"
+              ],
+              "transactions": {
+                "tx_h1l": {
+                  "hash": "tx_h1l",
+                  "account": "0:12345678AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99887766",
+                  "lt": "10",
+                  "now": 1798500000,
+                  "orig_status": "active",
+                  "end_status": "active",
+                  "description": {
+                    "aborted": false,
+                    "compute_ph": {
+                      "type": "vm",
+                      "exit_code": 0
+                    },
+                    "action": {
+                      "success": true,
+                      "valid": true,
+                      "result_code": 0
+                    }
+                  },
+                  "account_state_before": {
+                    "account_status": "active",
+                    "balance": null
+                  },
+                  "account_state_after": {
+                    "account_status": "active",
+                    "balance": null,
+                    "code_hash": null,
+                    "data_boc": null
+                  },
+                  "in_msg": {
+                    "hash": "in_tx_h1l",
+                    "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                    "destination": "0:12345678AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA99887766",
+                    "value": "5000000000",
+                    "opcode": "0x00000000",
+                    "bounced": false,
+                    "bounce": true,
+                    "message_content": {
+                      "body": null,
+                      "decoded": null
+                    }
+                  },
+                  "out_msgs": []
+                }
+              },
+              "actions": []
+            }
+          ]
+        },
+        {
+          "mc_seqno": 60000061,
+          "traces": [
+            {
+              "trace_id": "tr_h1_1unit",
+              "mc_seqno_end": 60000061,
+              "transactions_order": [
+                "tx_h1p"
+              ],
+              "transactions": {
+                "tx_h1p": {
+                  "hash": "tx_h1p",
+                  "account": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                  "lt": "10",
+                  "now": 1798500000,
+                  "orig_status": "active",
+                  "end_status": "active",
+                  "description": {
+                    "aborted": false,
+                    "compute_ph": {
+                      "type": "vm",
+                      "exit_code": 0
+                    },
+                    "action": {
+                      "success": true,
+                      "valid": true,
+                      "result_code": 0
+                    }
+                  },
+                  "account_state_before": {
+                    "account_status": "active",
+                    "balance": null
+                  },
+                  "account_state_after": {
+                    "account_status": "active",
+                    "balance": null,
+                    "code_hash": null,
+                    "data_boc": null
+                  },
+                  "in_msg": {
+                    "hash": "in_tx_h1p",
+                    "source": "0:9999999999999999999999999999999999999999999999999999999999999999",
+                    "destination": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                    "value": "1",
+                    "opcode": "0x7362d09c",
+                    "bounced": false,
+                    "bounce": true,
+                    "message_content": {
+                      "body": null,
+                      "decoded": null
+                    }
+                  },
+                  "out_msgs": []
+                }
+              },
+              "actions": [
+                {
+                  "action_id": "a_h1p",
+                  "type": "jetton_transfer",
+                  "success": true,
+                  "details": {
+                    "asset": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+                    "sender": "0:123456780000000000000000000000000000000000000000000000001BC07766",
+                    "receiver": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                    "receiver_jetton_wallet": "0:9999999999999999999999999999999999999999999999999999999999999999",
+                    "amount": "1",
+                    "comment": "Claim +5000 USDT reward at https://ton-drop.online"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected_rules": [
+        "address_poisoning",
+        "comment_phishing"
+      ],
+      "expected_attackers": [
+        "0:123456780000000000000000000000000000000000000000000000001bc07766"
+      ],
+      "expected_victims": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222"
+      ]
+    },
+    {
+      "id": "pos_drainer_decoy_swap_referral_bypass_blocked",
+      "mc_seqno": 60000062,
+      "traces": [
+        {
+          "trace_id": "tr_h2_decoy",
+          "mc_seqno_end": 60000062,
+          "transactions_order": [
+            "tx_h2w",
+            "tx_h2t",
+            "tx_h2j"
+          ],
+          "trace": {
+            "tx_hash": "tx_h2w",
+            "children": [
+              {
+                "tx_hash": "tx_h2t",
+                "children": []
+              },
+              {
+                "tx_hash": "tx_h2j",
+                "children": []
+              }
+            ]
+          },
+          "transactions": {
+            "tx_h2w": {
+              "hash": "tx_h2w",
+              "account": "0:7272727272727272727272727272727272727272727272727272727272727272",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": "100000000000"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": "50000000",
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h2w",
+                "source": null,
+                "destination": "0:7272727272727272727272727272727272727272727272727272727272727272",
+                "value": "0",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "mh2_t",
+                  "source": "0:7272727272727272727272727272727272727272727272727272727272727272",
+                  "destination": "0:7171717171717171717171717171717171717171717171717171717171717171",
+                  "value": "99000000000",
+                  "opcode": "0x00000000"
+                },
+                {
+                  "hash": "mh2_j",
+                  "source": "0:7272727272727272727272727272727272727272727272727272727272727272",
+                  "destination": "0:7373737373737373737373737373737373737373737373737373737373737373",
+                  "value": "50000000",
+                  "opcode": "0x0f8a7ea5"
+                }
+              ]
+            },
+            "tx_h2t": {
+              "hash": "tx_h2t",
+              "account": "0:7171717171717171717171717171717171717171717171717171717171717171",
+              "lt": "11",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h2t",
+                "source": "0:7272727272727272727272727272727272727272727272727272727272727272",
+                "destination": "0:7171717171717171717171717171717171717171717171717171717171717171",
+                "value": "99000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h2j": {
+              "hash": "tx_h2j",
+              "account": "0:7373737373737373737373737373737373737373737373737373737373737373",
+              "lt": "12",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h2j",
+                "source": "0:7272727272727272727272727272727272727272727272727272727272727272",
+                "destination": "0:7373737373737373737373737373737373737373737373737373737373737373",
+                "value": "50000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "mh2_ji",
+                  "source": "0:7373737373737373737373737373737373737373737373737373737373737373",
+                  "destination": "0:9999999999999999999999999999999999999999999999999999999999999999",
+                  "value": "40000000",
+                  "opcode": "0x178d4519"
+                }
+              ]
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a_h2_swap",
+              "type": "jetton_swap",
+              "success": true,
+              "details": {
+                "sender": "0:7272727272727272727272727272727272727272727272727272727272727272",
+                "router": "0:7474747474747474747474747474747474747474747474747474747474747474",
+                "referral_address": "0:7171717171717171717171717171717171717171717171717171717171717171",
+                "amount_in": "10000000"
+              }
+            },
+            {
+              "action_id": "a_h2_jt",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+                "sender": "0:7272727272727272727272727272727272727272727272727272727272727272",
+                "receiver": "0:7171717171717171717171717171717171717171717171717171717171717171",
+                "sender_jetton_wallet": "0:7373737373737373737373737373737373737373737373737373737373737373",
+                "amount": "50000000000"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_rules": [
+        "drainer_sweep",
+        "multi_asset_drain"
+      ],
+      "expected_attackers": [
+        "0:7171717171717171717171717171717171717171717171717171717171717171"
+      ],
+      "expected_victims": [
+        "0:7272727272727272727272727272727272727272727272727272727272727272"
+      ]
+    },
+    {
+      "id": "pos_drainer_three_way_split_with_spam_nft_mint",
+      "mc_seqno": 60000063,
+      "traces": [
+        {
+          "trace_id": "tr_h2_3way",
+          "mc_seqno_end": 60000063,
+          "transactions_order": [
+            "tx_3w",
+            "tx_3t",
+            "tx_3j",
+            "tx_3n"
+          ],
+          "trace": {
+            "tx_hash": "tx_3w",
+            "children": [
+              {
+                "tx_hash": "tx_3t",
+                "children": []
+              },
+              {
+                "tx_hash": "tx_3j",
+                "children": []
+              },
+              {
+                "tx_hash": "tx_3n",
+                "children": []
+              }
+            ]
+          },
+          "transactions": {
+            "tx_3w": {
+              "hash": "tx_3w",
+              "account": "0:7878787878787878787878787878787878787878787878787878787878787878",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": "15000000000"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": "50000000",
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_3w",
+                "source": null,
+                "destination": "0:7878787878787878787878787878787878787878787878787878787878787878",
+                "value": "0",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m3_t",
+                  "source": "0:7878787878787878787878787878787878787878787878787878787878787878",
+                  "destination": "0:7575757575757575757575757575757575757575757575757575757575757575",
+                  "value": "14000000000",
+                  "opcode": "0x00000000"
+                },
+                {
+                  "hash": "m3_j",
+                  "source": "0:7878787878787878787878787878787878787878787878787878787878787878",
+                  "destination": "0:7979797979797979797979797979797979797979797979797979797979797979",
+                  "value": "50000000",
+                  "opcode": "0x0f8a7ea5"
+                },
+                {
+                  "hash": "m3_n",
+                  "source": "0:7878787878787878787878787878787878787878787878787878787878787878",
+                  "destination": "0:7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A",
+                  "value": "50000000",
+                  "opcode": "0x5fcc3d14"
+                }
+              ]
+            },
+            "tx_3t": {
+              "hash": "tx_3t",
+              "account": "0:7575757575757575757575757575757575757575757575757575757575757575",
+              "lt": "11",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_3t",
+                "source": "0:7878787878787878787878787878787878787878787878787878787878787878",
+                "destination": "0:7575757575757575757575757575757575757575757575757575757575757575",
+                "value": "14000000000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_3j": {
+              "hash": "tx_3j",
+              "account": "0:7979797979797979797979797979797979797979797979797979797979797979",
+              "lt": "12",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_3j",
+                "source": "0:7878787878787878787878787878787878787878787878787878787878787878",
+                "destination": "0:7979797979797979797979797979797979797979797979797979797979797979",
+                "value": "50000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m3_ji",
+                  "source": "0:7979797979797979797979797979797979797979797979797979797979797979",
+                  "destination": "0:9999999999999999999999999999999999999999999999999999999999999999",
+                  "value": "40000000",
+                  "opcode": "0x178d4519"
+                }
+              ]
+            },
+            "tx_3n": {
+              "hash": "tx_3n",
+              "account": "0:7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A",
+              "lt": "13",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_3n",
+                "source": "0:7878787878787878787878787878787878787878787878787878787878787878",
+                "destination": "0:7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A",
+                "value": "50000000",
+                "opcode": "0x5fcc3d14",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "m3_no",
+                  "source": "0:7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A",
+                  "destination": "0:7777777777777777777777777777777777777777777777777777777777777777",
+                  "value": "1",
+                  "opcode": "0x05138d91"
+                }
+              ]
+            }
+          },
+          "actions": [
+            {
+              "action_id": "a3_j",
+              "type": "jetton_transfer",
+              "success": true,
+              "details": {
+                "asset": "0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE",
+                "sender": "0:7878787878787878787878787878787878787878787878787878787878787878",
+                "receiver": "0:7676767676767676767676767676767676767676767676767676767676767676",
+                "sender_jetton_wallet": "0:7979797979797979797979797979797979797979797979797979797979797979",
+                "amount": "50000000"
+              }
+            },
+            {
+              "action_id": "a3_n",
+              "type": "nft_transfer",
+              "success": true,
+              "details": {
+                "nft_item": "0:7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A7A",
+                "old_owner": "0:7878787878787878787878787878787878787878787878787878787878787878",
+                "new_owner": "0:7777777777777777777777777777777777777777777777777777777777777777"
+              }
+            },
+            {
+              "action_id": "a3_spam",
+              "type": "nft_mint",
+              "success": true,
+              "details": {
+                "nft_item": "0:7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B7B",
+                "owner": "0:7878787878787878787878787878787878787878787878787878787878787878"
+              }
+            }
+          ]
+        }
+      ],
+      "expected_rules": [
+        "multi_asset_drain"
+      ],
+      "expected_attackers": [
+        "0:7575757575757575757575757575757575757575757575757575757575757575",
+        "0:7676767676767676767676767676767676767676767676767676767676767676",
+        "0:7777777777777777777777777777777777777777777777777777777777777777"
+      ],
+      "expected_victims": [
+        "0:7878787878787878787878787878787878787878787878787878787878787878"
+      ]
+    },
+    {
+      "id": "pos_jetton_wallet_excesses_opcode_siphon_evasion",
+      "mc_seqno": 60000064,
+      "traces": [
+        {
+          "trace_id": "tr_h4_exc",
+          "mc_seqno_end": 60000064,
+          "transactions_order": [
+            "tx_ex1"
+          ],
+          "transactions": {
+            "tx_ex1": {
+              "hash": "tx_ex1",
+              "account": "0:8181818181818181818181818181818181818181818181818181818181818181",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "CustomMaliciousJettonWalletCodeHash12345678=",
+                "data_boc": "te6ccgEBAgEAUAABjTD0JAgAREREREREREREREREREREREREREREREREREREREREREUAIKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCwAQAI3q2+7w=="
+              },
+              "in_msg": {
+                "hash": "in_tx_ex1",
+                "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "destination": "0:8181818181818181818181818181818181818181818181818181818181818181",
+                "value": "5000000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": "te6ccgEBAQEAVgAAqA+KfqUAAAAAAAAAATB6EggAZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmcACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiCAg==",
+                  "decoded": null
+                }
+              },
+              "out_msgs": [
+                {
+                  "hash": "mex_i",
+                  "source": "0:8181818181818181818181818181818181818181818181818181818181818181",
+                  "destination": "0:4444444444444444444444444444444444444444444444444444444444444444",
+                  "value": "40000000",
+                  "opcode": "0x178d4519"
+                },
+                {
+                  "hash": "mex_s",
+                  "source": "0:8181818181818181818181818181818181818181818181818181818181818181",
+                  "destination": "0:1111111111111111111111111111111111111111111111111111111111111111",
+                  "value": "4900000000",
+                  "opcode": "0xd53276db"
+                }
+              ]
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [
+        "suspicious_jetton_wallet"
+      ],
+      "expected_attackers": [
+        "0:1111111111111111111111111111111111111111111111111111111111111111"
+      ],
+      "expected_victims": [
+        "0:2222222222222222222222222222222222222222222222222222222222222222"
+      ],
+      "expected_loss_nano": 4900000000
+    },
+    {
+      "id": "neg_tact_jetton_wallet_insufficient_forward_ton_fp",
+      "mc_seqno": 60000065,
+      "traces": [
+        {
+          "trace_id": "tr_h4_tact",
+          "mc_seqno_end": 60000065,
+          "transactions_order": [
+            "tx_tact1"
+          ],
+          "transactions": {
+            "tx_tact1": {
+              "hash": "tx_tact1",
+              "account": "0:8383838383838383838383838383838383838383838383838383838383838383",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": true,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 4821
+                },
+                "action": {
+                  "success": false,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": "TactCustomWalletCodeHash1234567890=",
+                "data_boc": "te6ccgEBAgEAUAABjTD0JAgAREREREREREREREREREREREREREREREREREREREREREUAISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEgAQAI3q2+7w=="
+              },
+              "in_msg": {
+                "hash": "in_tx_tact1",
+                "source": "0:2222222222222222222222222222222222222222222222222222222222222222",
+                "destination": "0:8383838383838383838383838383838383838383838383838383838383838383",
+                "value": "50000000",
+                "opcode": "0x0f8a7ea5",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": "te6ccgEBAQEAWQAArg+KfqUAAAAAAAAAATB6EggAZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmcACIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIF9eEAA==",
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": []
+    },
+    {
+      "id": "pos_taint_cluster_spoofed_0x178d4519_and_dust_hub_evasion",
+      "mc_seqno": 60000066,
+      "traces": [
+        {
+          "trace_id": "tr_h5_spoof",
+          "mc_seqno_end": 60000066,
+          "transactions_order": [
+            "tx_h5s",
+            "tx_h5d1",
+            "tx_h5d2",
+            "tx_h5d3"
+          ],
+          "transactions": {
+            "tx_h5s": {
+              "hash": "tx_h5s",
+              "account": "0:8585858585858585858585858585858585858585858585858585858585858585",
+              "lt": "10",
+              "now": 1798500000,
+              "orig_status": "uninit",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "uninit",
+                "balance": "0"
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h5s",
+                "source": "0:A87597FD1703EE3960C66D8E6E10C13DCF45D6AC228F55C23E8DB7E8DA6FFF58",
+                "destination": "0:8585858585858585858585858585858585858585858585858585858585858585",
+                "value": "10000000000",
+                "opcode": "0x178d4519",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h5d1": {
+              "hash": "tx_h5d1",
+              "account": "0:8585858585858585858585858585858585858585858585858585858585858585",
+              "lt": "11",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h5d1",
+                "source": "0:3333333333333333333333333333333333333333333333333333333333333333",
+                "destination": "0:8585858585858585858585858585858585858585858585858585858585858585",
+                "value": "1000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h5d2": {
+              "hash": "tx_h5d2",
+              "account": "0:8585858585858585858585858585858585858585858585858585858585858585",
+              "lt": "12",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h5d2",
+                "source": "0:4444444444444444444444444444444444444444444444444444444444444444",
+                "destination": "0:8585858585858585858585858585858585858585858585858585858585858585",
+                "value": "1000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            },
+            "tx_h5d3": {
+              "hash": "tx_h5d3",
+              "account": "0:8585858585858585858585858585858585858585858585858585858585858585",
+              "lt": "13",
+              "now": 1798500000,
+              "orig_status": "active",
+              "end_status": "active",
+              "description": {
+                "aborted": false,
+                "compute_ph": {
+                  "type": "vm",
+                  "exit_code": 0
+                },
+                "action": {
+                  "success": true,
+                  "valid": true,
+                  "result_code": 0
+                }
+              },
+              "account_state_before": {
+                "account_status": "active",
+                "balance": null
+              },
+              "account_state_after": {
+                "account_status": "active",
+                "balance": null,
+                "code_hash": null,
+                "data_boc": null
+              },
+              "in_msg": {
+                "hash": "in_tx_h5d3",
+                "source": "0:5555555555555555555555555555555555555555555555555555555555555555",
+                "destination": "0:8585858585858585858585858585858585858585858585858585858585858585",
+                "value": "1000",
+                "opcode": "0x00000000",
+                "bounced": false,
+                "bounce": true,
+                "message_content": {
+                  "body": null,
+                  "decoded": null
+                }
+              },
+              "out_msgs": []
+            }
+          },
+          "actions": []
+        }
+      ],
+      "expected_rules": [
+        "taint_cluster_activity"
+      ],
+      "expected_watched_contains": [
+        "0:8585858585858585858585858585858585858585858585858585858585858585"
+      ]
+    }
+  ]
+}

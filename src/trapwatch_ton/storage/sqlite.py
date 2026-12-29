@@ -1,11 +1,14 @@
-"""Crash-safe SQLite storage (WAL mode) for block cursors, findings, actors, and alert logs.
+"""Crash-safe SQLite storage (WAL mode) for cursors, findings, attacker graphs, and alert logs.
 
 Design principles:
 - WAL mode + synchronous=NORMAL + busy_timeout=30000ms for concurrent reads without locking;
-- explicit schema_migrations version check rejecting databases from newer incompatible versions;
+- explicit schema_migrations version check rejecting databases from newer incompatible versions,
+  plus idempotent v1 -> v2 online migration adding `actor_edges`, `recent_counterparties`,
+  and taint hop-depth/confidence metadata on `watched_actors`;
 - monotonic masterchain cursor progression without stale root_hash carry-over;
 - idempotent finding inserts keyed by deterministic SHA-256 `fingerprint`;
-- registry provenance protection in `watched_actors` (automated taint cannot clobber verified rows);
+- registry provenance & shallow-hop protection in `watched_actors`;
+- bounded `recent_counterparties` sliding window with UQ/EQ affix indexes for address poisoning;
 - idempotent alert delivery & outbox retry queries (`alert_log`) ready for Stage 4 Telegram moderation.
 """
 
@@ -14,6 +17,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -21,10 +25,11 @@ from typing import Any
 
 from trapwatch_ton.models import ScoredFinding, Severity
 from trapwatch_ton.registry.loader import VerifiedRegistry
-from trapwatch_ton.ton.address import safe_normalize
+from trapwatch_ton.ton.address import safe_normalize, to_friendly
 from trapwatch_ton.ton.units import utc_now_iso
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+DEFAULT_MAX_COUNTERPARTY_ROWS = 100_000
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -64,8 +69,51 @@ CREATE TABLE IF NOT EXISTS watched_actors (
     cluster_id TEXT NOT NULL,
     source TEXT NOT NULL,
     notes TEXT,
-    added_at TEXT NOT NULL
+    added_at TEXT NOT NULL,
+    hop_depth INTEGER NOT NULL DEFAULT 0,
+    confidence REAL NOT NULL DEFAULT 1.0,
+    parent_address TEXT,
+    last_seen_mc_seqno INTEGER
 );
+
+CREATE TABLE IF NOT EXISTS actor_edges (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    src_address TEXT NOT NULL,
+    dst_address TEXT NOT NULL,
+    edge_type TEXT NOT NULL,
+    cluster_id TEXT NOT NULL,
+    value_nano INTEGER NOT NULL DEFAULT 0,
+    trace_id TEXT NOT NULL DEFAULT '',
+    mc_seqno INTEGER,
+    confidence REAL NOT NULL DEFAULT 0.75,
+    first_seen_at TEXT NOT NULL,
+    UNIQUE(src_address, dst_address, edge_type, trace_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_actor_edges_src ON actor_edges (src_address);
+CREATE INDEX IF NOT EXISTS idx_actor_edges_dst ON actor_edges (dst_address);
+CREATE INDEX IF NOT EXISTS idx_actor_edges_cluster ON actor_edges (cluster_id);
+
+CREATE TABLE IF NOT EXISTS recent_counterparties (
+    owner_address TEXT NOT NULL,
+    counterparty_address TEXT NOT NULL,
+    uq_prefix2 TEXT NOT NULL,
+    uq_suffix3 TEXT NOT NULL,
+    eq_prefix2 TEXT NOT NULL,
+    eq_suffix3 TEXT NOT NULL,
+    last_mc_seqno INTEGER NOT NULL,
+    last_value_nano INTEGER NOT NULL DEFAULT 0,
+    tx_count INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (owner_address, counterparty_address)
+);
+
+CREATE INDEX IF NOT EXISTS idx_rc_owner_uq
+    ON recent_counterparties (owner_address, uq_prefix2, uq_suffix3);
+CREATE INDEX IF NOT EXISTS idx_rc_owner_eq
+    ON recent_counterparties (owner_address, eq_prefix2, eq_suffix3);
+CREATE INDEX IF NOT EXISTS idx_rc_seqno
+    ON recent_counterparties (last_mc_seqno, updated_at);
 
 CREATE TABLE IF NOT EXISTS alert_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -118,11 +166,9 @@ class SQLiteStore:
 
     def _init_db(self) -> None:
         with self._lock:
-            self._conn.execute("PRAGMA journal_mode=WAL;")
-            self._conn.execute("PRAGMA synchronous=NORMAL;")
-            self._conn.execute("PRAGMA foreign_keys=ON;")
             self._conn.execute("PRAGMA busy_timeout=30000;")
-            # Check existing schema version BEFORE executing DDL so newer databases are never mutated
+            # Check existing schema version BEFORE enabling WAL or executing DDL so
+            # incompatible newer-version databases are never touched on disk.
             table_exists = self._conn.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='schema_migrations'"
             ).fetchone()
@@ -135,12 +181,40 @@ class SQLiteStore:
                     raise RuntimeError(
                         f"Database schema version {existing_ver} is newer than supported version {SCHEMA_VERSION}"
                     )
+            self._conn.execute("PRAGMA journal_mode=WAL;")
+            self._conn.execute("PRAGMA synchronous=NORMAL;")
+            self._conn.execute("PRAGMA foreign_keys=ON;")
             self._conn.executescript(_SCHEMA_SQL)
+            self._migrate_v1_to_v2()
             with self._conn:
                 self._conn.execute(
                     "INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (?, ?)",
                     (SCHEMA_VERSION, utc_now_iso()),
                 )
+
+    def _migrate_v1_to_v2(self) -> None:
+        """Idempotently add Stage 3 columns to pre-existing v1 `watched_actors` tables."""
+        cols = {
+            str(r["name"])
+            for r in self._conn.execute("PRAGMA table_info(watched_actors)").fetchall()
+        }
+        alter_stmts: list[str] = []
+        if "hop_depth" not in cols:
+            alter_stmts.append(
+                "ALTER TABLE watched_actors ADD COLUMN hop_depth INTEGER NOT NULL DEFAULT 0"
+            )
+        if "confidence" not in cols:
+            alter_stmts.append(
+                "ALTER TABLE watched_actors ADD COLUMN confidence REAL NOT NULL DEFAULT 1.0"
+            )
+        if "parent_address" not in cols:
+            alter_stmts.append("ALTER TABLE watched_actors ADD COLUMN parent_address TEXT")
+        if "last_seen_mc_seqno" not in cols:
+            alter_stmts.append("ALTER TABLE watched_actors ADD COLUMN last_seen_mc_seqno INTEGER")
+        if alter_stmts:
+            with self._conn:
+                for stmt in alter_stmts:
+                    self._conn.execute(stmt)
 
     def close(self) -> None:
         with self._lock:
@@ -283,7 +357,7 @@ class SQLiteStore:
         return results
 
     def stats(self) -> dict[str, Any]:
-        """Atomic snapshot of DB cursor, findings, actors, and delivered alerts."""
+        """Atomic snapshot of DB cursor, findings, actors, edges, and delivered alerts."""
         with self._lock:
             cursor_row = self._conn.execute(
                 "SELECT last_mc_seqno, updated_at FROM ingestion_cursor WHERE chain_id = ?",
@@ -295,6 +369,9 @@ class SQLiteStore:
             actors_count = self._conn.execute(
                 "SELECT COUNT(*) AS cnt FROM watched_actors"
             ).fetchone()["cnt"]
+            edges_count = self._conn.execute(
+                "SELECT COUNT(*) AS cnt FROM actor_edges"
+            ).fetchone()["cnt"]
             alerts_sent = self._conn.execute(
                 "SELECT COUNT(*) AS cnt FROM alert_log WHERE status = 'sent'"
             ).fetchone()["cnt"]
@@ -305,27 +382,38 @@ class SQLiteStore:
             "total_findings": sum(by_severity.values()),
             "findings_by_severity": by_severity,
             "watched_actors": int(actors_count),
+            "actor_edges": int(edges_count),
             "alerts_sent": int(alerts_sent),
         }
 
     # --- Watched actors / dynamic attacker graph ---
 
     def seed_watched_actors(self, registry: VerifiedRegistry) -> int:
-        """Idempotently seed `watched_actors` from verified registry attacker clusters."""
-        inserted = 0
+        """Idempotently seed/promote `watched_actors` from verified registry attacker clusters."""
+        changed = 0
         now = utc_now_iso()
         with self._lock, self._conn:
             for addr, actor in registry.attackers_by_address.items():
                 cur = self._conn.execute(
                     """
-                    INSERT OR IGNORE INTO watched_actors (
-                        address, role, cluster_id, source, notes, added_at
-                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    INSERT INTO watched_actors (
+                        address, role, cluster_id, source, notes, added_at,
+                        hop_depth, confidence, parent_address, last_seen_mc_seqno
+                    ) VALUES (?, ?, ?, 'registry', ?, ?, 0, 1.0, NULL, NULL)
+                    ON CONFLICT(address) DO UPDATE SET
+                        role = excluded.role,
+                        cluster_id = excluded.cluster_id,
+                        source = 'registry',
+                        notes = CASE WHEN excluded.notes != '' THEN excluded.notes ELSE watched_actors.notes END,
+                        hop_depth = 0,
+                        confidence = 1.0,
+                        parent_address = NULL
+                    WHERE watched_actors.source != 'registry'
                     """,
-                    (addr, actor.role, actor.cluster_id, "registry", actor.notes, now),
+                    (addr, actor.role, actor.cluster_id, actor.notes, now),
                 )
-                inserted += cur.rowcount
-        return inserted
+                changed += cur.rowcount
+        return changed
 
     def upsert_watched_actor(
         self,
@@ -335,24 +423,53 @@ class SQLiteStore:
         cluster_id: str,
         source: str,
         notes: str = "",
+        hop_depth: int = 0,
+        confidence: float = 1.0,
+        parent_address: str | None = None,
+        last_seen_mc_seqno: int | None = None,
     ) -> bool:
-        """Insert or update a watched actor without allowing automated sources to clobber registry rows."""
+        """Insert or update a watched actor protecting registry rows and shallower hop depths."""
         norm = safe_normalize(address)
         if not norm:
             return False
+        norm_parent = safe_normalize(parent_address) if parent_address else None
+        safe_hop = max(0, int(hop_depth))
+        safe_conf = max(0.0, min(1.0, float(confidence)))
         with self._lock, self._conn:
             cur = self._conn.execute(
                 """
-                INSERT INTO watched_actors (address, role, cluster_id, source, notes, added_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO watched_actors (
+                    address, role, cluster_id, source, notes, added_at,
+                    hop_depth, confidence, parent_address, last_seen_mc_seqno
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(address) DO UPDATE SET
                     role = excluded.role,
                     cluster_id = excluded.cluster_id,
                     source = excluded.source,
-                    notes = CASE WHEN excluded.notes != '' THEN excluded.notes ELSE watched_actors.notes END
-                WHERE watched_actors.source != 'registry' OR excluded.source = 'registry'
+                    notes = CASE WHEN excluded.notes != '' THEN excluded.notes ELSE watched_actors.notes END,
+                    hop_depth = excluded.hop_depth,
+                    confidence = MAX(watched_actors.confidence, excluded.confidence),
+                    parent_address = COALESCE(excluded.parent_address, watched_actors.parent_address),
+                    last_seen_mc_seqno = CASE
+                        WHEN excluded.last_seen_mc_seqno IS NULL THEN watched_actors.last_seen_mc_seqno
+                        WHEN watched_actors.last_seen_mc_seqno IS NULL THEN excluded.last_seen_mc_seqno
+                        ELSE MAX(watched_actors.last_seen_mc_seqno, excluded.last_seen_mc_seqno)
+                    END
+                WHERE (watched_actors.source != 'registry' OR excluded.source = 'registry')
+                  AND (excluded.hop_depth <= watched_actors.hop_depth OR excluded.source = 'registry')
                 """,
-                (norm, role, cluster_id, source, notes, utc_now_iso()),
+                (
+                    norm,
+                    role,
+                    cluster_id,
+                    source,
+                    notes,
+                    utc_now_iso(),
+                    safe_hop,
+                    safe_conf,
+                    norm_parent,
+                    last_seen_mc_seqno,
+                ),
             )
             return cur.rowcount > 0
 
@@ -362,7 +479,8 @@ class SQLiteStore:
             return None
         with self._lock:
             row = self._conn.execute(
-                "SELECT address, role, cluster_id, source, notes, added_at "
+                "SELECT address, role, cluster_id, source, notes, added_at, "
+                "hop_depth, confidence, parent_address, last_seen_mc_seqno "
                 "FROM watched_actors WHERE address = ?",
                 (norm,),
             ).fetchone()
@@ -376,6 +494,213 @@ class SQLiteStore:
         with self._lock:
             rows = self._conn.execute("SELECT address FROM watched_actors").fetchall()
         return {str(r["address"]) for r in rows}
+
+    def list_watched_actors(self) -> dict[str, dict[str, Any]]:
+        """Return all watched actors keyed by canonical address."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT address, role, cluster_id, source, notes, added_at, "
+                "hop_depth, confidence, parent_address, last_seen_mc_seqno "
+                "FROM watched_actors"
+            ).fetchall()
+        return {str(r["address"]): dict(r) for r in rows}
+
+    def record_actor_edge(
+        self,
+        src_address: str,
+        dst_address: str,
+        *,
+        edge_type: str,
+        cluster_id: str,
+        value_nano: int = 0,
+        trace_id: str | None = None,
+        mc_seqno: int | None = None,
+        confidence: float = 0.75,
+    ) -> bool:
+        """Idempotently persist an auditable attacker cluster graph edge."""
+        src_norm = safe_normalize(src_address)
+        dst_norm = safe_normalize(dst_address)
+        if not src_norm or not dst_norm:
+            return False
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                """
+                INSERT OR IGNORE INTO actor_edges (
+                    src_address, dst_address, edge_type, cluster_id,
+                    value_nano, trace_id, mc_seqno, confidence, first_seen_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    src_norm,
+                    dst_norm,
+                    edge_type,
+                    cluster_id,
+                    max(0, int(value_nano)),
+                    trace_id or "",
+                    mc_seqno,
+                    max(0.0, min(1.0, float(confidence))),
+                    utc_now_iso(),
+                ),
+            )
+            return cur.rowcount == 1
+
+    def list_actor_edges(
+        self,
+        *,
+        address: str | None = None,
+        cluster_id: str | None = None,
+        limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """List recorded attacker graph edges filtered by address or cluster."""
+        safe_limit = max(1, int(limit))
+        clauses: list[str] = []
+        params: list[Any] = []
+        if address:
+            norm = safe_normalize(address)
+            if not norm:
+                return []
+            clauses.append("(src_address = ? OR dst_address = ?)")
+            params.extend([norm, norm])
+        if cluster_id:
+            clauses.append("cluster_id = ?")
+            params.append(cluster_id)
+        where = f"WHERE {' AND '.join(clauses)} " if clauses else ""
+        with self._lock:
+            rows = self._conn.execute(
+                f"SELECT src_address, dst_address, edge_type, cluster_id, value_nano, "  # noqa: S608
+                f"trace_id, mc_seqno, confidence, first_seen_at "
+                f"FROM actor_edges {where}ORDER BY id DESC LIMIT ?",
+                (*params, safe_limit),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    # --- Recent counterparties (for address poisoning detection) ---
+
+    def record_counterparties_batch(
+        self,
+        entries: Sequence[tuple[str, str, int, int]],
+        *,
+        max_rows: int = DEFAULT_MAX_COUNTERPARTY_ROWS,
+    ) -> int:
+        """Batch-upsert `(owner, counterparty, mc_seqno, value_nano)` and prune oldest above cap."""
+        if not entries:
+            return 0
+        now = utc_now_iso()
+        rows_to_write: list[tuple[Any, ...]] = []
+        for owner_raw, cp_raw, mc_seqno, value_nano in entries:
+            owner = safe_normalize(owner_raw)
+            cp = safe_normalize(cp_raw)
+            if not owner or not cp or owner == cp:
+                continue
+            uq = to_friendly(cp, bounceable=False)
+            eq = to_friendly(cp, bounceable=True)
+            rows_to_write.append(
+                (
+                    owner,
+                    cp,
+                    uq[2:4],
+                    uq[-3:],
+                    eq[2:4],
+                    eq[-3:],
+                    int(mc_seqno),
+                    max(0, int(value_nano)),
+                    now,
+                )
+            )
+        if not rows_to_write:
+            return 0
+
+        with self._lock, self._conn:
+            self._conn.executemany(
+                """
+                INSERT INTO recent_counterparties (
+                    owner_address, counterparty_address,
+                    uq_prefix2, uq_suffix3, eq_prefix2, eq_suffix3,
+                    last_mc_seqno, last_value_nano, tx_count, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+                ON CONFLICT(owner_address, counterparty_address) DO UPDATE SET
+                    last_mc_seqno = MAX(recent_counterparties.last_mc_seqno, excluded.last_mc_seqno),
+                    last_value_nano = MAX(recent_counterparties.last_value_nano, excluded.last_value_nano),
+                    tx_count = recent_counterparties.tx_count + 1,
+                    updated_at = excluded.updated_at
+                """,
+                rows_to_write,
+            )
+            if max_rows > 0:
+                cnt = int(
+                    self._conn.execute("SELECT COUNT(*) AS cnt FROM recent_counterparties").fetchone()[
+                        "cnt"
+                    ]
+                )
+                if cnt > max_rows:
+                    # Hysteresis pruning: trim to 90% of cap (or exact max_rows for tiny test caps)
+                    target = max(1, int(max_rows * 0.9)) if max_rows >= 20 else max_rows
+                    to_delete = cnt - target
+                    self._conn.execute(
+                        """
+                        DELETE FROM recent_counterparties
+                        WHERE rowid IN (
+                            SELECT rowid FROM recent_counterparties
+                            ORDER BY last_mc_seqno ASC, updated_at ASC
+                            LIMIT ?
+                        )
+                        """,
+                        (to_delete,),
+                    )
+        return len(rows_to_write)
+
+    def find_counterparties_by_affix(
+        self,
+        owner_address: str,
+        *,
+        uq_prefix2: str,
+        uq_suffix3: str,
+        eq_prefix2: str,
+        eq_suffix3: str,
+    ) -> list[dict[str, Any]]:
+        """Indexed O(log N) MULTI-INDEX OR lookup covering both same-form and UQ<->EQ cross-form matches."""
+        owner = safe_normalize(owner_address)
+        if not owner:
+            return []
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT counterparty_address, last_mc_seqno, last_value_nano, tx_count
+                FROM recent_counterparties
+                WHERE (owner_address = ? AND uq_prefix2 = ? AND uq_suffix3 = ?)
+                   OR (owner_address = ? AND eq_prefix2 = ? AND eq_suffix3 = ?)
+                   OR (owner_address = ? AND uq_prefix2 = ? AND uq_suffix3 = ?)
+                   OR (owner_address = ? AND eq_prefix2 = ? AND eq_suffix3 = ?)
+                """,
+                (
+                    owner,
+                    uq_prefix2,
+                    uq_suffix3,
+                    owner,
+                    eq_prefix2,
+                    eq_suffix3,
+                    owner,
+                    eq_prefix2,
+                    eq_suffix3,
+                    owner,
+                    uq_prefix2,
+                    uq_suffix3,
+                ),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def is_known_counterparty(self, owner_address: str, counterparty_address: str) -> bool:
+        owner = safe_normalize(owner_address)
+        cp = safe_normalize(counterparty_address)
+        if not owner or not cp:
+            return False
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT 1 FROM recent_counterparties "
+                "WHERE owner_address = ? AND counterparty_address = ?",
+                (owner, cp),
+            ).fetchone()
+        return row is not None
 
     # --- Alert delivery log & outbox retries ---
 

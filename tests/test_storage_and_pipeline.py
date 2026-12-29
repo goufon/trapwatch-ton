@@ -441,7 +441,13 @@ def test_cli_offline_status_detectors_and_error_guards(tmp_path: Path, capsys: p
         "sig_sale_storage_audit",
         "sig_nft_honeypot_hit",
         "sig_nft_trap",
+        "sig_comment_phishing",
+        "sig_address_poisoning",
+        "sig_drainer_sweep",
+        "sig_suspicious_jetton",
         "anom_value_loss_on_failure",
+        "anom_multi_asset_drain",
+        "anom_taint_cluster",
     ]
 
     # Invalid mc_seqno rejected by argparse

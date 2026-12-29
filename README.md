@@ -101,9 +101,15 @@ See [SECURITY.md](SECURITY.md) for the full threat model and private vulnerabili
 - **`sig_sale_storage_audit`** — block-batched decoder for raw TVM storage BoCs of fixed-price sale contracts (`v2`–`v4r1`, `gift_v1`), `NftItem`, and `Teleitem` contracts (`pytoniq-core`) detecting phantom listings (`phantom_nft_listing`), hidden Teleitem Fragment auction locks (`hidden_auction_lock`), untrusted/self-owned marketplace admins or fee wallets (`fake_marketplace_storage`), and invalid workchain targets (`invalid_workchain_storage`).
 - **`sig_nft_honeypot_hit`** — detects executed NFT honeypot hits directly in block traces where buyer TON is paid out to the seller while downstream TEP-62 `nft_transfer` (`0x5fcc3d14`) fails (`exit=216` `err::forbidden_transfer`, `exit=214` `err::forbidden_not_stake`, `exit=401`/`403`/`413`/`132`, or uninitialized NFT target).
 - **`sig_nft_trap`** — detects NFT transfer traps that report a successful `nft_transfer`, leave ownership unchanged, and siphon or retain attached TON.
+- **`sig_comment_phishing`** — detects dust TON and unverified/dust Jetton comment phishing campaigns (financial lures, fake balance notifications, external links, mixed-script homoglyphs, and multi-recipient spam blasts) with strict untrusted text quarantine.
+- **`sig_address_poisoning`** — tracks legitimate non-dust counterparties in a bounded SQLite sliding window and detects vanity dust or zero-value transfers matching `>= 32` bits of `UQ`/`EQ` prefix+suffix entropy against a victim's recent counterparties.
+- **`sig_drainer_sweep`** — detects high-confidence atomic TON Connect / Wallet v4–v5R1 drainer batches sweeping multiple distinct assets (TON + Jettons/NFTs) to a single unverified collector while excluding DeFi/DEX/staking/marketplace flows and CEX batch payouts.
+- **`sig_suspicious_jetton`** — block-batched TEP-74 Jetton Master & Wallet audit detecting counterfeit token impersonation (`fake_token_impersonation`, including Cyrillic/Greek homoglyphs and unindexed on-chain TEP-64 BoCs) and malicious non-standard Jetton wallets (`suspicious_jetton_wallet`: silent blackholes, hidden TON siphons, custom sell-locks, and scam-flagged masters).
 
 ### Behavioral Anomaly Detectors (Unknown / Zero-Day Exploits)
 - **`anom_value_loss_on_failure`** — code-agnostic per-branch heuristic catching unknown honeypots where an initiator sends `>= 2 TON` along an outbound branch, a downstream contract fails (compute error, action error, or bounce), no verified/non-dust asset delivery occurs, and `>= 70%` of the branch's TON remains unreturned.
+- **`anom_multi_asset_drain`** — code-agnostic behavioral heuristic catching atomic multi-asset wallet drains across both single-collector and split-collector evasion batches (`>= 2` asset classes routed to `1–2` unverified collectors with balance wipe or no inbound asset return).
+- **`anom_taint_cluster`** — dynamic attacker cluster funding & deployment graph (`actor_edges` + `watched_actors`) tracking outbound contract deploys, fresh-wallet seed funding (`>= 0.2 TON`), and large seed outflows with a strict 2-hop depth cap and anti-explosion hub/infrastructure exclusions.
 
 ---
 
@@ -130,7 +136,7 @@ See [SECURITY.md](SECURITY.md) for the full threat model and private vulnerabili
 - `src/trapwatch_ton/ton/` — TON address validation/formatting, hardened Toncenter v3 HTTP client, untrusted text quarantine.
 - `src/trapwatch_ton/chain/` — pure Toncenter v3 trace & account-state parsers.
 - `src/trapwatch_ton/decoders/` — pure TVM storage BoC decoders.
-- `src/trapwatch_ton/registry/` — human-verified registries (`contract_codes.json`, `marketplaces.json`, `trusted_tokens.json`, `attacker_clusters.json`).
+- `src/trapwatch_ton/registry/` — human-verified registries (`contract_codes.json`, `marketplaces.json`, `trusted_tokens.json`, `infrastructure.json`, `attacker_clusters.json`).
 - `src/trapwatch_ton/detectors/` — pluggable `signatures/` and `anomalies/` detector framework.
 - `src/trapwatch_ton/emulator/` — optional selective TVM emulation hook.
 - `src/trapwatch_ton/scoring/` — deterministic severity & score engine (`0–100`).
