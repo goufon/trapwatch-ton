@@ -156,6 +156,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "total_findings": 0,
                     "findings_by_severity": {},
                     "watched_actors": 0,
+                    "actor_edges": 0,
                     "alerts_sent": 0,
                     "db_initialized": False,
                 }

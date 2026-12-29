@@ -153,6 +153,51 @@
       "version": "v1",
       "confirmed": true,
       "source": "github.com/getgems-io/nft-contracts (NftItemCodeBoc)"
+    },
+    {
+      "code_hash": "jSjqQht36AX+pSrPM1KWSZ8Drsjp/SHdtfJWSqZcSN4=",
+      "type": "jetton_wallet",
+      "family": "TON Core (TEP-74)",
+      "name": "JettonWallet",
+      "version": "standard_v1",
+      "confirmed": true,
+      "source": "Verified on mainnet NOT/DOGS/MAJOR (ton-blockchain/token-contract)"
+    },
+    {
+      "code_hash": "iUaPAseOVwgC45l5yFFvw43wfqdqSDV+BTbyuns+43s=",
+      "type": "jetton_wallet",
+      "family": "Tether / TON Core (TEP-74)",
+      "name": "JettonWallet",
+      "version": "governed_usdt",
+      "confirmed": true,
+      "source": "Verified on mainnet Tether USD (ton-blockchain/stablecoin-contract)"
+    },
+    {
+      "code_hash": "p2DWKdU0PnbQRQF9ncIW/IoweoN3gV/rKwpcSQ5zNIY=",
+      "type": "jetton_wallet",
+      "family": "STON.fi (TEP-74)",
+      "name": "JettonWallet",
+      "version": "ston_v1",
+      "confirmed": true,
+      "source": "Verified on mainnet STON token"
+    },
+    {
+      "code_hash": "vrBoPr64kn/p/I7AoYvH3ReJlomCWhIeq0bFo6hg0M4=",
+      "type": "jetton_wallet",
+      "family": "Catizen (TEP-74)",
+      "name": "JettonWallet",
+      "version": "cati_v1",
+      "confirmed": true,
+      "source": "Verified on mainnet CATI token"
+    },
+    {
+      "code_hash": "Qx4UhbMmocYAuvAtw+TLYzmhU4qS68Tjzl2qcQD2x5s=",
+      "type": "jetton_wallet",
+      "family": "TON Core (TEP-74 Mintless)",
+      "name": "JettonWallet",
+      "version": "mintless_v1",
+      "confirmed": true,
+      "source": "Verified on mainnet HMSTR (ton-blockchain/mintless-jetton)"
     }
   ]
 }

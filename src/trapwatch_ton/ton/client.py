@@ -344,6 +344,61 @@ class ToncenterClient:
                     items_out[norm] = item
         return items_out
 
+    def jetton_masters(
+        self,
+        addresses: Sequence[str],
+        *,
+        batch_size: int = 50,
+    ) -> dict[str, dict[str, Any]]:
+        """Batch-fetch `/jetton/masters` (merging resolved off-chain `metadata.token_info`)."""
+        if batch_size < 1:
+            raise ValueError("batch_size must be >= 1")
+        unique_canonical: list[str] = []
+        seen: set[str] = set()
+        for addr in addresses:
+            norm = safe_normalize(addr)
+            if norm and norm not in seen:
+                seen.add(norm)
+                unique_canonical.append(norm)
+
+        masters_out: dict[str, dict[str, Any]] = {}
+        if not unique_canonical:
+            return masters_out
+
+        for start in range(0, len(unique_canonical), batch_size):
+            chunk = unique_canonical[start : start + batch_size]
+            params: list[tuple[str, Any]] = [("address", to_raw_upper(a)) for a in chunk]
+            params.append(("limit", len(chunk)))
+            payload = self.get("/jetton/masters", params=params)
+            raw_meta = payload.get("metadata") if isinstance(payload.get("metadata"), dict) else {}
+            meta_by_norm: dict[str, dict[str, Any]] = {}
+            for k, v in raw_meta.items():
+                kn = safe_normalize(k)
+                if kn and isinstance(v, dict):
+                    meta_by_norm[kn] = v
+
+            for item in payload.get("jetton_masters") or []:
+                if not isinstance(item, dict):
+                    continue
+                norm = safe_normalize(item.get("address"))
+                if not norm:
+                    continue
+                merged = dict(item)
+                meta_entry = meta_by_norm.get(norm)
+                if isinstance(meta_entry, dict):
+                    token_infos = meta_entry.get("token_info")
+                    if isinstance(token_infos, list):
+                        for ti in token_infos:
+                            if isinstance(ti, dict) and ti.get("type") in (
+                                "jetton_masters",
+                                "jetton_master",
+                                None,
+                            ):
+                                merged["metadata_token_info"] = dict(ti)
+                                break
+                masters_out[norm] = merged
+        return masters_out
+
 
 def _retry_after_seconds(response: httpx.Response) -> float | None:
     value = response.headers.get("Retry-After")

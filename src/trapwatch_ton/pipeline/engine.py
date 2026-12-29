@@ -18,11 +18,13 @@ from trapwatch_ton.chain.parser import (
     parse_trace,
 )
 from trapwatch_ton.config import ScannerConfig
+from trapwatch_ton.decoders.jetton_data import decode_jetton_master
 from trapwatch_ton.decoders.sale_data import SALE_VERSIONS, decode_sale
 from trapwatch_ton.decoders.telemint_data import decode_telemint
 from trapwatch_ton.detectors.base import ScanContext
 from trapwatch_ton.detectors.registry import DetectorErrorRecord, DetectorRegistry
 from trapwatch_ton.detectors.signatures.sale_storage_audit import audit_sale_contract
+from trapwatch_ton.detectors.signatures.suspicious_jetton import audit_jetton_master
 from trapwatch_ton.emulator.base import NoopEmulator, TransactionEmulator
 from trapwatch_ton.explainer.base import DeterministicExplainer, Explainer
 from trapwatch_ton.models import AccountSnapshot, BlockBatch, DetectorKind, Finding, ScoredFinding, Severity
@@ -123,6 +125,9 @@ class ScannerEngine:
         self.scorer = ScoringEngine(registry=registry, store=store)
         self._sleep = sleep
         self._account_cache = _TTLAccountCache(ttl_seconds=account_cache_ttl, clock=clock)
+        self._jetton_master_cache: OrderedDict[str, tuple[float, dict[str, Any]]] = OrderedDict()
+        self._clock = clock
+        self._jetton_cache_ttl = max(account_cache_ttl, 300.0)
         self.store.seed_watched_actors(registry)
 
     def _make_context(self, *, watched_addresses: set[str]) -> ScanContext:
@@ -147,12 +152,36 @@ class ScannerEngine:
         def load_nfts(addresses: Sequence[str]) -> dict[str, dict[str, Any]]:
             return self.client.nft_items(addresses)
 
+        def load_jetton_masters(addresses: Sequence[str]) -> dict[str, dict[str, Any]]:
+            out: dict[str, dict[str, Any]] = {}
+            missing: list[str] = []
+            now = self._clock()
+            for addr in addresses:
+                item = self._jetton_master_cache.get(addr)
+                if item is not None and now < item[0]:
+                    self._jetton_master_cache.move_to_end(addr)
+                    out[addr] = item[1]
+                else:
+                    self._jetton_master_cache.pop(addr, None)
+                    missing.append(addr)
+            if missing:
+                fetched = self.client.jetton_masters(missing)
+                expires = self._clock() + self._jetton_cache_ttl
+                for norm, meta in fetched.items():
+                    self._jetton_master_cache[norm] = (expires, meta)
+                    self._jetton_master_cache.move_to_end(norm)
+                    out[norm] = meta
+                while len(self._jetton_master_cache) > _DEFAULT_ACCOUNT_CACHE_MAX:
+                    self._jetton_master_cache.popitem(last=False)
+            return out
+
         return ScanContext(
             registry=self.registry,
             store=self.store,
             emulator=self.emulator,
             account_loader=load_accounts,
             nft_loader=load_nfts,
+            jetton_master_loader=load_jetton_masters,
             watched_addresses=watched_addresses,
         )
 
@@ -195,6 +224,8 @@ class ScannerEngine:
         """Run detectors over an already-parsed BlockBatch (also ideal for offline golden tests)."""
         mutated = {tx.account for tr in block.traces for tx in tr.transactions.values()}
         self._account_cache.invalidate(mutated)
+        for addr in mutated:
+            self._jetton_master_cache.pop(addr, None)
         watched = self.store.list_watched_addresses()
         ctx = self._make_context(watched_addresses=watched)
         raw_findings, det_errors = self.detectors.run_block(
@@ -203,6 +234,8 @@ class ScannerEngine:
             enabled=self.config.enabled_detectors,
             disabled=self.config.disabled_detectors,
         )
+        # Refresh watched set so newly propagated cluster edges in this block inform scoring
+        watched = self.store.list_watched_addresses()
         return self._finalize_findings(
             mc_seqno=block.mc_seqno,
             traces_scanned=len(block.traces),
@@ -219,8 +252,6 @@ class ScannerEngine:
         address_book = (
             payload.get("address_book") if isinstance(payload.get("address_book"), dict) else {}
         )
-        watched = self.store.list_watched_addresses()
-        ctx = self._make_context(watched_addresses=watched)
         all_findings: list[Finding] = []
         all_errors: list[DetectorErrorRecord] = []
         parsed_count = 0
@@ -229,7 +260,12 @@ class ScannerEngine:
             trace = parse_trace(raw_trace, address_book=address_book)
             if trace is None:
                 continue
-            self._account_cache.invalidate({tx.account for tx in trace.transactions.values()})
+            mutated = {tx.account for tx in trace.transactions.values()}
+            self._account_cache.invalidate(mutated)
+            for addr in mutated:
+                self._jetton_master_cache.pop(addr, None)
+            watched = self.store.list_watched_addresses()
+            ctx = self._make_context(watched_addresses=watched)
             parsed_count += 1
             if mc_seqno is None:
                 mc_seqno = trace.mc_seqno
@@ -241,13 +277,14 @@ class ScannerEngine:
             )
             all_findings.extend(findings)
             all_errors.extend(errors)
+        watched_final = self.store.list_watched_addresses()
         return self._finalize_findings(
             mc_seqno=mc_seqno,
             traces_scanned=parsed_count,
             raw_findings=all_findings,
             detector_errors=all_errors,
             truncated=False,
-            watched_addresses=watched,
+            watched_addresses=watched_final,
         )
 
     def retry_failed_alerts(
@@ -288,6 +325,7 @@ class ScannerEngine:
         """Inspect a single TON address against `/accountStates` and verified registries (uncached)."""
         canonical = normalize(address)
         self._account_cache.invalidate([canonical])
+        self._jetton_master_cache.pop(canonical, None)
         raw_map, book = self.client.account_states([canonical], include_boc=True)
         raw_state = raw_map.get(canonical)
         snap = parse_account_snapshot(raw_state, address_book=book) if raw_state else None
@@ -300,8 +338,9 @@ class ScannerEngine:
 
         decoded_storage: dict[str, Any] | None = None
         security_findings: list[dict[str, Any]] = []
-        if snap is not None and snap.data_boc and code_entry is not None:
+        if snap is not None and (snap.data_boc or "jetton_master" in snap.interfaces):
             watched = self.store.list_watched_addresses()
+
             # Use a fresh uncached loader so live inspect_contract never reads stale TTL cache entries
             def _fresh_accounts(addresses: Sequence[str]) -> dict[str, AccountSnapshot]:
                 r_map, r_book = self.client.account_states(addresses, include_boc=True)
@@ -318,9 +357,15 @@ class ScannerEngine:
                 emulator=self.emulator,
                 account_loader=_fresh_accounts,
                 nft_loader=self.client.nft_items,
+                jetton_master_loader=self.client.jetton_masters,
                 watched_addresses=watched,
             )
-            if code_entry.contract_type == "fixprice_sale" and code_entry.version in SALE_VERSIONS:
+            if (
+                code_entry is not None
+                and code_entry.contract_type == "fixprice_sale"
+                and code_entry.version in SALE_VERSIONS
+                and snap.data_boc
+            ):
                 sd = decode_sale(snap.data_boc, code_entry.version)
                 if sd is not None:
                     decoded_storage = {
@@ -348,7 +393,7 @@ class ScannerEngine:
                         scored = self.scorer.score(rf, watched_addresses=watched)
                         scored = replace(scored, explanation=self._fallback_explainer.explain(scored))
                         security_findings.append(scored.to_dict())
-            elif code_entry.contract_type == "telemint":
+            elif code_entry is not None and code_entry.contract_type == "telemint" and snap.data_boc:
                 td = decode_telemint(snap.data_boc)
                 if td is not None:
                     decoded_storage = {
@@ -364,6 +409,64 @@ class ScannerEngine:
                         "end_time": td.end_time,
                         "royalty_address": td.royalty_address,
                     }
+            else:
+                jm_boc = decode_jetton_master(snap.data_boc) if snap.data_boc else None
+                is_jetton_master = (
+                    "jetton_master" in snap.interfaces
+                    or token_entry is not None
+                    or (jm_boc is not None and jm_boc.content_kind is not None)
+                )
+                if is_jetton_master:
+                    jm_info = None
+                    try:
+                        jm_info = self.client.jetton_masters([canonical]).get(canonical)
+                    except ToncenterError:
+                        jm_info = None
+                    if jm_boc is not None or jm_info is not None:
+                        decoded_storage = {
+                            "kind": "jetton_master",
+                            "layout": jm_boc.layout if jm_boc else "indexed",
+                            "total_supply": (
+                                str(jm_boc.total_supply)
+                                if jm_boc
+                                else str((jm_info or {}).get("total_supply") or "")
+                            ),
+                            "admin_address": (
+                                (jm_info or {}).get("admin_address")
+                                or (jm_boc.admin_address if jm_boc else None)
+                            ),
+                            "jetton_wallet_code_hash": (
+                                (jm_info or {}).get("jetton_wallet_code_hash")
+                                or (jm_boc.jetton_wallet_code_hash if jm_boc else None)
+                            ),
+                            "symbol": (
+                                ((jm_info or {}).get("metadata_token_info") or {}).get("symbol")
+                                or ((jm_info or {}).get("jetton_content") or {}).get("symbol")
+                                or (jm_boc.symbol if jm_boc else None)
+                            ),
+                            "name": (
+                                ((jm_info or {}).get("metadata_token_info") or {}).get("name")
+                                or ((jm_info or {}).get("jetton_content") or {}).get("name")
+                                or (jm_boc.name if jm_boc else None)
+                            ),
+                            "is_verified_wallet_code": self.registry.is_verified_jetton_wallet_code(
+                                (jm_info or {}).get("jetton_wallet_code_hash")
+                                or (jm_boc.jetton_wallet_code_hash if jm_boc else None)
+                            ),
+                        }
+                        raw_findings = audit_jetton_master(
+                            canonical,
+                            master_info=jm_info,
+                            snap=snap,
+                            ctx=ctx,
+                            preparsed_boc=jm_boc,
+                        )
+                        for rf in raw_findings:
+                            scored = self.scorer.score(rf, watched_addresses=watched)
+                            scored = replace(
+                                scored, explanation=self._fallback_explainer.explain(scored)
+                            )
+                            security_findings.append(scored.to_dict())
 
         return {
             "address": canonical,

@@ -82,20 +82,31 @@ class DetectorRegistry:
     ) -> tuple[list[Finding], list[DetectorErrorRecord]]:
         findings: list[Finding] = []
         errors: list[DetectorErrorRecord] = []
-        for det in self.active(enabled=enabled, disabled=disabled):
-            try:
-                findings.extend(det.analyze_trace(trace, ctx))
-            except ToncenterError:
-                raise
-            except Exception as exc:
-                logger.exception("Detector %s failed on trace %s", det.detector_id, trace.trace_id)
-                errors.append(
-                    DetectorErrorRecord(
-                        detector_id=det.detector_id,
-                        scope=f"trace:{trace.trace_id}",
-                        error=f"{type(exc).__name__}: {exc}",
+        prev_sink = ctx._error_sink
+
+        def _capture_error(det_id: str, scope: str, err: str) -> None:
+            errors.append(DetectorErrorRecord(detector_id=det_id, scope=scope, error=err))
+            if prev_sink is not None:
+                prev_sink(det_id, scope, err)
+
+        ctx._error_sink = _capture_error
+        try:
+            for det in self.active(enabled=enabled, disabled=disabled):
+                try:
+                    findings.extend(det.analyze_trace(trace, ctx))
+                except ToncenterError:
+                    raise
+                except Exception as exc:
+                    logger.exception("Detector %s failed on trace %s", det.detector_id, trace.trace_id)
+                    errors.append(
+                        DetectorErrorRecord(
+                            detector_id=det.detector_id,
+                            scope=f"trace:{trace.trace_id}",
+                            error=f"{type(exc).__name__}: {exc}",
+                        )
                     )
-                )
+        finally:
+            ctx._error_sink = prev_sink
         return findings, errors
 
     def run_block(
@@ -108,56 +119,83 @@ class DetectorRegistry:
     ) -> tuple[list[Finding], list[DetectorErrorRecord]]:
         findings: list[Finding] = []
         errors: list[DetectorErrorRecord] = []
-        for det in self.active(enabled=enabled, disabled=disabled):
-            if getattr(det, "block_level", False):
-                try:
-                    findings.extend(det.analyze_block(block, ctx))
-                except ToncenterError:
-                    raise
-                except Exception as exc:
-                    logger.exception("Detector %s failed on block %s", det.detector_id, block.mc_seqno)
-                    errors.append(
-                        DetectorErrorRecord(
-                            detector_id=det.detector_id,
-                            scope=f"block:{block.mc_seqno}",
-                            error=f"{type(exc).__name__}: {exc}",
-                        )
-                    )
-            else:
-                for trace in block.traces:
+        prev_sink = ctx._error_sink
+
+        def _capture_error(det_id: str, scope: str, err: str) -> None:
+            errors.append(DetectorErrorRecord(detector_id=det_id, scope=scope, error=err))
+            if prev_sink is not None:
+                prev_sink(det_id, scope, err)
+
+        ctx._error_sink = _capture_error
+        try:
+            for det in self.active(enabled=enabled, disabled=disabled):
+                if getattr(det, "block_level", False):
                     try:
-                        findings.extend(det.analyze_trace(trace, ctx))
+                        findings.extend(det.analyze_block(block, ctx))
                     except ToncenterError:
                         raise
                     except Exception as exc:
                         logger.exception(
-                            "Detector %s failed on trace %s (block %s)",
-                            det.detector_id,
-                            trace.trace_id,
-                            block.mc_seqno,
+                            "Detector %s failed on block %s", det.detector_id, block.mc_seqno
                         )
                         errors.append(
                             DetectorErrorRecord(
                                 detector_id=det.detector_id,
-                                scope=f"trace:{trace.trace_id}",
+                                scope=f"block:{block.mc_seqno}",
                                 error=f"{type(exc).__name__}: {exc}",
                             )
                         )
+                else:
+                    for trace in block.traces:
+                        try:
+                            findings.extend(det.analyze_trace(trace, ctx))
+                        except ToncenterError:
+                            raise
+                        except Exception as exc:
+                            logger.exception(
+                                "Detector %s failed on trace %s (block %s)",
+                                det.detector_id,
+                                trace.trace_id,
+                                block.mc_seqno,
+                            )
+                            errors.append(
+                                DetectorErrorRecord(
+                                    detector_id=det.detector_id,
+                                    scope=f"trace:{trace.trace_id}",
+                                    error=f"{type(exc).__name__}: {exc}",
+                                )
+                            )
+        finally:
+            ctx._error_sink = prev_sink
         return findings, errors
 
 
 def build_default_registry() -> DetectorRegistry:
     """Create the default DetectorRegistry populated with all built-in plugins."""
-    from trapwatch_ton.detectors.anomalies import ValueLossOnFailureDetector
+    from trapwatch_ton.detectors.anomalies import (
+        MultiAssetDrainDetector,
+        TaintClusterDetector,
+        ValueLossOnFailureDetector,
+    )
     from trapwatch_ton.detectors.signatures import (
+        AddressPoisoningDetector,
+        CommentPhishingDetector,
+        DrainerSweepDetector,
         NftHoneypotHitDetector,
         NftTrapDetector,
         SaleStorageAuditDetector,
+        SuspiciousJettonDetector,
     )
 
     registry = DetectorRegistry()
     registry.register(SaleStorageAuditDetector())
     registry.register(NftHoneypotHitDetector())
     registry.register(NftTrapDetector())
+    registry.register(CommentPhishingDetector())
+    registry.register(AddressPoisoningDetector())
+    registry.register(DrainerSweepDetector())
+    registry.register(SuspiciousJettonDetector())
     registry.register(ValueLossOnFailureDetector())
+    registry.register(MultiAssetDrainDetector())
+    registry.register(TaintClusterDetector())
     return registry

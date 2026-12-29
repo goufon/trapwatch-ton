@@ -1,0 +1,33 @@
+{
+  "_about": "Verified TON protocol infrastructure contracts (DEX routers/vaults, liquid staking pools). Excluded from automated taint propagation and drainer collector false positives.",
+  "infrastructure": [
+    {
+      "name": "STON.fi Router v1",
+      "category": "dex_router",
+      "address": "0:779dcc815138d9500e449c5291e7f12738c23d575b5310000f6a253bd607384e",
+      "user_friendly": "EQB3ncyBUTjZUA5EnFKR5_EnOMI9V1tTEAAPaiU71gc4TiUt",
+      "confirmed": true
+    },
+    {
+      "name": "DeDust Native Vault",
+      "category": "dex_vault",
+      "address": "0:dae153a74d894bbc32748198cd626e4f5df4a69ad2fa56ce80fc2644b5708d20",
+      "user_friendly": "EQDa4VOnTYlLvDJ0gZjNYm5PXfSmmtL6Vs6A_CZEtXCNICq_",
+      "confirmed": true
+    },
+    {
+      "name": "DeDust Factory",
+      "category": "dex_factory",
+      "address": "0:5f0564fb5f604783db57031ce1cf668a88d4d4d6da6de4db222b4b920d6fd800",
+      "user_friendly": "EQBfBWT7X2BHg9tXAxzhz2aKiNTU1tpt5NsiK0uSDW_YAJ67",
+      "confirmed": true
+    },
+    {
+      "name": "Tonstakers Pool",
+      "category": "liquid_staking",
+      "address": "0:a45b17f28409229b78360e3290420f13e4fe20f90d7e2bf8c4ac6703259e22fa",
+      "user_friendly": "EQCkWxfyhAkim3g2DjKQQg8T5P4g-Q1-K_jErGcDJZ4i-vqR",
+      "confirmed": true
+    }
+  ]
+}
