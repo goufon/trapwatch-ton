@@ -81,3 +81,6 @@ jobs:
 
       - name: Run offline unit tests
         run: pytest
+
+      - name: Run frozen golden regression dataset
+        run: python scripts/dataset_check.py

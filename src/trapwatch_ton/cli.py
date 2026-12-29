@@ -139,7 +139,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.json:
                 print(json.dumps({"detectors": items}, ensure_ascii=False, indent=2))
             elif not items:
-                print("No detectors registered yet (Stage 1 core pipeline ready for Stage 2 plugins).")
+                print("No active detectors enabled.")
             else:
                 for item in items:
                     print(f"- {item['detector_id']} [{item['kind']}]: {item['description']}")
@@ -236,6 +236,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                                 f"ALERT:    Known attacker cluster '{a['cluster_id']}' "
                                 f"(role={a['role']}): {a['notes']}"
                             )
+                        if info.get("decoded_storage"):
+                            ds = info["decoded_storage"]
+                            print(f"Storage:  {json.dumps(ds, ensure_ascii=False)}")
+                        if info.get("security_findings"):
+                            print(f"Findings: {len(info['security_findings'])} risk signal(s) detected:")
+                            for sf in info["security_findings"]:
+                                print(
+                                    f"  - [{sf['severity'].upper()} {sf['score']}/100] "
+                                    f"{sf['rule_code']}: {sf['title']}"
+                                )
                         print(f"Note:     {info['note']}")
                     return 0
 

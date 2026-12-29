@@ -147,9 +147,17 @@ class DetectorRegistry:
 
 
 def build_default_registry() -> DetectorRegistry:
-    """Create the default DetectorRegistry populated with all built-in plugins.
+    """Create the default DetectorRegistry populated with all built-in plugins."""
+    from trapwatch_ton.detectors.anomalies import ValueLossOnFailureDetector
+    from trapwatch_ton.detectors.signatures import (
+        NftHoneypotHitDetector,
+        NftTrapDetector,
+        SaleStorageAuditDetector,
+    )
 
-    Stage 1 initializes the empty plugin container; Stage 2 & Stage 3 register concrete
-    signature and anomaly detectors here.
-    """
-    return DetectorRegistry()
+    registry = DetectorRegistry()
+    registry.register(SaleStorageAuditDetector())
+    registry.register(NftHoneypotHitDetector())
+    registry.register(NftTrapDetector())
+    registry.register(ValueLossOnFailureDetector())
+    return registry

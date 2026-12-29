@@ -95,11 +95,26 @@ See [SECURITY.md](SECURITY.md) for the full threat model and private vulnerabili
 
 ---
 
+## Built-In Detectors
+
+### Signature & Storage BoC Detectors
+- **`sig_sale_storage_audit`** — block-batched decoder for raw TVM storage BoCs of fixed-price sale contracts (`v2`–`v4r1`, `gift_v1`), `NftItem`, and `Teleitem` contracts (`pytoniq-core`) detecting phantom listings (`phantom_nft_listing`), hidden Teleitem Fragment auction locks (`hidden_auction_lock`), untrusted/self-owned marketplace admins or fee wallets (`fake_marketplace_storage`), and invalid workchain targets (`invalid_workchain_storage`).
+- **`sig_nft_honeypot_hit`** — detects executed NFT honeypot hits directly in block traces where buyer TON is paid out to the seller while downstream TEP-62 `nft_transfer` (`0x5fcc3d14`) fails (`exit=216` `err::forbidden_transfer`, `exit=214` `err::forbidden_not_stake`, `exit=401`/`403`/`413`/`132`, or uninitialized NFT target).
+- **`sig_nft_trap`** — detects NFT transfer traps that report a successful `nft_transfer`, leave ownership unchanged, and siphon or retain attached TON.
+
+### Behavioral Anomaly Detectors (Unknown / Zero-Day Exploits)
+- **`anom_value_loss_on_failure`** — code-agnostic per-branch heuristic catching unknown honeypots where an initiator sends `>= 2 TON` along an outbound branch, a downstream contract fails (compute error, action error, or bounce), no verified/non-dust asset delivery occurs, and `>= 70%` of the branch's TON remains unreturned.
+
+---
+
 ## Verification
 
 ```bash
 # Offline unit tests
 .venv/bin/pytest
+
+# Frozen golden regression dataset (positive exploits + benign controls)
+.venv/bin/python scripts/dataset_check.py
 
 # Static lint & security checks
 .venv/bin/ruff check src tests scripts
