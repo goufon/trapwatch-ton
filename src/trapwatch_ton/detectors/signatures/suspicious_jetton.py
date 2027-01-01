@@ -13,7 +13,8 @@ Detects:
   2. Non-standard Jetton wallet code + active non-zero admin + corroborating risk signal;
   3. Trace-level Jetton wallet honeypot exploits on non-standard wallets:
      - silent blackhole `0x0f8a7ea5` transfer (owner transfer succeeds with exit=0 without
-       emitting `internal_transfer` 0x178d4519 / `burn_notification` / `transfer_notification`);
+       emitting `internal_transfer` 0x178d4519 / `burn_notification` / `transfer_notification`,
+       nor a verified net native-TON unwrap `0x01f3835d` to `dst_owner`);
      - hidden TON siphon (>= 0.05 TON routed to an unrelated third party during `0x0f8a7ea5`,
        even when disguised with `0xd53276db` excesses opcode!);
      - custom sell-block / transfer-lock rejection (owner has sufficient token balance AND
@@ -37,12 +38,17 @@ from trapwatch_ton.decoders.jetton_data import (
     decode_jetton_wallet,
 )
 from trapwatch_ton.detectors.base import BaseDetector, ScanContext
-from trapwatch_ton.detectors.trace_graph import msg_dedup_key
+from trapwatch_ton.detectors.trace_graph import (
+    build_children_map,
+    collect_subtree,
+    msg_dedup_key,
+)
 from trapwatch_ton.models import (
     AccountSnapshot,
     BlockBatch,
     DetectorKind,
     Finding,
+    MessageRecord,
     TraceRecord,
     TransactionRecord,
 )
@@ -58,10 +64,12 @@ OP_JETTON_TRANSFER = "0x0f8a7ea5"
 OP_JETTON_INTERNAL_TRANSFER = "0x178d4519"
 OP_JETTON_TRANSFER_NOTIFICATION = "0x7362d09c"
 OP_JETTON_BURN_NOTIFICATION = "0x7bdd97de"
+OP_PTON_TON_TRANSFER = "0x01f3835d"
 OP_EXCESSES = "0xd53276db"
 
 MIN_WALLET_SIPHON_NANO = 50_000_000  # 0.05 TON
 MIN_TRANSFER_GAS_NANO = 50_000_000  # 0.05 TON
+MIN_PTON_UNWRAP_NET_NANO = 10_000_000  # 0.01 TON minimum net release for uncataloged pTON unwrap
 _ZERO_ADDR = "0:" + ("0" * 64)
 
 # Standard TEP-74 / Tact Jetton wallet user-error exit codes (NOT sell-block honeypots)
@@ -418,6 +426,87 @@ class SuspiciousJettonDetector(BaseDetector):
         return findings
 
 
+def _msg_matches_inbound(parent_tx: TransactionRecord, out_msg: MessageRecord, in_msg: MessageRecord) -> bool:
+    if out_msg.msg_hash and in_msg.msg_hash:
+        return out_msg.msg_hash == in_msg.msg_hash
+    return (
+        in_msg.source == parent_tx.account
+        and in_msg.opcode == out_msg.opcode
+        and in_msg.value_nano == out_msg.value_nano
+        and in_msg.created_lt == out_msg.created_lt
+    )
+
+
+def _is_valid_pton_unwrap(
+    trace: TraceRecord,
+    tx: TransactionRecord,
+    *,
+    dst_owner: str | None,
+    amount: int | None,
+    children_map: dict[str, list[str]],
+) -> bool:
+    """Return True only when an uncataloged wallet emits a genuine, non-bounced native-TON unwrap.
+
+    Requires:
+    - `0x01f3835d` (STON.fi `pton::ton_transfer`) sent to `dst_owner`;
+    - strict net native-TON release `out_val - in_val >= max(0.01 TON, 90% of amount)` so scam
+      Jettons cannot bypass via 1-nanoTON gas deltas or 0-decimal dust amounts;
+    - child delivery on `dst_owner` did not abort/fail or bounce the TON back to `tx.account`.
+    """
+    if dst_owner is None or amount is None or amount <= 0 or tx.in_msg is None:
+        return False
+
+    in_val = tx.in_msg.value_nano
+    min_net = max(MIN_PTON_UNWRAP_NET_NANO, (amount * 9) // 10)
+    child_hashes = children_map.get(tx.tx_hash, ())
+
+    for m in tx.out_msgs:
+        if m.opcode != OP_PTON_TON_TRANSFER or m.bounced or m.destination != dst_owner:
+            continue
+        net_released = m.value_nano - in_val
+        if net_released < min_net:
+            continue
+
+        matched_children: list[TransactionRecord] = []
+        for ch_hash in child_hashes:
+            child = trace.transactions.get(ch_hash)
+            if child is None or child.account != dst_owner or child.in_msg is None:
+                continue
+            if _msg_matches_inbound(tx, m, child.in_msg):
+                matched_children.append(child)
+
+        # Reject bounce-back spoofing: if child failed/aborted or emitted a bounced return, not a real unwrap
+        if matched_children:
+            failed_or_bounced = any(
+                child.aborted
+                or child.compute_failed
+                or child.action_failed
+                or any(o.bounced and o.destination == tx.account for o in child.out_msgs)
+                for child in matched_children
+            )
+            if failed_or_bounced:
+                continue
+        elif m.bounce:
+            # Bounceable unwrap with no observed delivery tx cannot be trusted as settled
+            continue
+
+        subtree = collect_subtree(trace, tx.tx_hash, children_map=children_map)
+        bounced_back_to_wallet = any(
+            desc.tx_hash != tx.tx_hash
+            and desc.account == tx.account
+            and desc.in_msg is not None
+            and desc.in_msg.bounced
+            and desc.in_msg.source == dst_owner
+            for desc in subtree
+        )
+        if bounced_back_to_wallet:
+            continue
+
+        return True
+
+    return False
+
+
 def _extract_suspicious_wallet_txs(
     trace: TraceRecord,
     ctx: ScanContext,
@@ -433,6 +522,7 @@ def _extract_suspicious_wallet_txs(
                 if w:
                     known_wallets_in_trace[w] = master
 
+    children_map: dict[str, list[str]] | None = None
     cands: list[dict[str, Any]] = []
     for tx in trace.ordered_transactions():
         if tx.in_msg is None or tx.in_msg.opcode != OP_JETTON_TRANSFER or not tx.in_msg.source:
@@ -467,7 +557,18 @@ def _extract_suspicious_wallet_txs(
                 )
                 for m in tx.out_msgs
             )
-            if not emitted_delivery and (amount is None or amount > 0):
+            emitted_ton_unwrap = False
+            if not emitted_delivery and any(m.opcode == OP_PTON_TON_TRANSFER for m in tx.out_msgs):
+                if children_map is None:
+                    children_map = build_children_map(trace)
+                emitted_ton_unwrap = _is_valid_pton_unwrap(
+                    trace,
+                    tx,
+                    dst_owner=dst_owner,
+                    amount=amount,
+                    children_map=children_map,
+                )
+            if not emitted_delivery and not emitted_ton_unwrap and (amount is None or amount > 0):
                 cands.append(
                     {
                         "kind": "silent_blackhole_transfer",

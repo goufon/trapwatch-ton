@@ -198,6 +198,42 @@
       "version": "mintless_v1",
       "confirmed": true,
       "source": "Verified on mainnet HMSTR (ton-blockchain/mintless-jetton)"
+    },
+    {
+      "code_hash": "7ZEGatNu46qv8p542yh6y1E3YpLqDgG8obksl83wQhs=",
+      "type": "jetton_wallet",
+      "family": "STON.fi (Proxy TON)",
+      "name": "ProxyTonWallet",
+      "version": "pton_v2_1",
+      "confirmed": true,
+      "source": "Verified on mainnet STON.fi pTON v2.1 (EQBnGWMCf3-FZZq1W4IWcWiGAc3PHuZ0_H-7sad2oY00o83S)"
+    },
+    {
+      "code_hash": "iDbS9Bs5zSy92KZsEPlmXQdSQqZgA72PFEhb1rFA0wM=",
+      "type": "jetton_wallet",
+      "family": "STON.fi (Proxy TON)",
+      "name": "ProxyTonWallet",
+      "version": "pton_v1",
+      "confirmed": true,
+      "source": "Verified on mainnet STON.fi pTON v1 (EQCM3B12QK1e4yZSf8GtBRT0aLMNyEsBc_DhVfRRtOEffLez)"
+    },
+    {
+      "code_hash": "CJYh3XfgqaSuRCeeWS8T1qtcVd7NYMyew2t8KuQNFZU=",
+      "type": "jetton_wallet",
+      "family": "Tonstakers (Liquid Staking)",
+      "name": "JettonWallet",
+      "version": "tston_v1",
+      "confirmed": true,
+      "source": "Verified on mainnet Tonstakers tsTON (EQC98_qAmNEptUtPc7W6xdHh_ZHrBUFpw5Ft_IzNU20QAJav)"
+    },
+    {
+      "code_hash": "LXly9xL8OYvDL2eWmArXEZB0NKMRtX/nLSD3UQshI+Y=",
+      "type": "jetton_wallet",
+      "family": "Bemo (Liquid Staking)",
+      "name": "JettonWallet",
+      "version": "stton_v1",
+      "confirmed": true,
+      "source": "Verified on mainnet Bemo stTON (EQDNhy-nxYFgUqzfUzImBEP67JqsyMIcyk2S5_RwNNEYku0k)"
     }
   ]
 }
