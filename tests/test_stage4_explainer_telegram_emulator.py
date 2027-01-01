@@ -139,7 +139,7 @@ def test_llm_explainer_always_primary_first_failover_think_strip_and_secret_scru
         assert secret_key not in repr(exp)
         assert exp.models == (
             "nvidia/nemotron-3-ultra-550b-a55b",
-            "nvidia/nemotron-3-super-120b-a12b",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
         )
 
         # Phase 1: primary fails -> switches to 120B fallback and explicitly notifies!
@@ -147,15 +147,15 @@ def test_llm_explainer_always_primary_first_failover_think_strip_and_secret_scru
         assert "<think>" not in out1
         assert "Internal chain" not in out1
         assert secret_key not in out1
-        assert "nvidia/nemotron-3-super-120b-a12b" in out1
+        assert "nvidia/nemotron-3.5-super-vl-120b-a12b" in out1
         assert "резервная модель" in out1
         assert exp.last_status is not None
-        assert exp.last_status.model_used == "nvidia/nemotron-3-super-120b-a12b"
+        assert exp.last_status.model_used == "nvidia/nemotron-3.5-super-vl-120b-a12b"
         assert exp.last_status.is_fallback is True
         assert exp.last_status.deterministic_fallback is False
         assert calls == [
             "nvidia/nemotron-3-ultra-550b-a55b",
-            "nvidia/nemotron-3-super-120b-a12b",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
         ]
 
         # Phase 2: next call STILL tries primary 550B first!
@@ -173,7 +173,7 @@ def test_llm_explainer_always_primary_first_failover_think_strip_and_secret_scru
         out3 = exp.explain(scored)
         assert calls == [
             "nvidia/nemotron-3-ultra-550b-a55b",
-            "nvidia/nemotron-3-super-120b-a12b",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
         ]
         assert exp.last_status.deterministic_fallback is True
         assert "[CRITICAL 97/100]" in out3
@@ -201,6 +201,181 @@ def test_llm_quarantine_payload_output_cleaner_and_url_security() -> None:
     assert PROVIDER_PRESETS["ollama"].requires_api_key is False
     cfg_no_key = ScannerConfig(llm_provider="nvidia", llm_api_key=None)
     assert build_explainer_from_config(cfg_no_key).name == "deterministic"
+
+
+def test_llm_preset_max_tokens_and_reasoning_length_failover() -> None:
+    """Presets resolve safe token budgets, explicit overrides/clamping work, and truncated/length replies fail over."""
+    seen_max_tokens: list[tuple[str, int]] = []
+    mode = ["empty_length"]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        model = body["model"]
+        seen_max_tokens.append((model, body["max_tokens"]))
+
+        if model == "nvidia/nemotron-3-ultra-550b-a55b":
+            if mode[0] == "empty_length":
+                return httpx.Response(
+                    200,
+                    json={
+                        "choices": [
+                            {
+                                "finish_reason": "length",
+                                "message": {"content": None, "reasoning_content": "still thinking..."},
+                            }
+                        ]
+                    },
+                )
+            if mode[0] == "partial_length":
+                # Non-empty mid-sentence cut or prefilled-<think> CoT without closing tag MUST NOT be accepted
+                return httpx.Response(
+                    200,
+                    json={
+                        "choices": [
+                            {
+                                "finish_reason": "length",
+                                "message": {"content": "Как не попасться: не взаимодействуйте с контрактом и провер"},
+                            }
+                        ]
+                    },
+                )
+            if mode[0] == "max_tokens_reason":
+                return httpx.Response(
+                    200,
+                    json={
+                        "choices": [
+                            {
+                                "finish_reason": "MAX_TOKENS",
+                                "message": {"content": "Partial cut before end"},
+                            }
+                        ]
+                    },
+                )
+            if mode[0] == "stop_empty":
+                return httpx.Response(
+                    200,
+                    json={
+                        "choices": [
+                            {
+                                "finish_reason": "stop",
+                                "message": {"content": None},
+                            }
+                        ]
+                    },
+                )
+
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {"content": "Резервная модель успешно объяснила угрозу."},
+                    }
+                ]
+            },
+        )
+
+    scored = _sample_scored()
+
+    # Verify preset defaults (NVIDIA=4096, Groq=900, Gemini/OpenRouter/Ollama=2048) & OpenRouter 3-model chain
+    assert PROVIDER_PRESETS["nvidia"].default_max_tokens == 4096
+    assert PROVIDER_PRESETS["groq"].default_max_tokens == 900
+    assert PROVIDER_PRESETS["gemini"].default_max_tokens == 2048
+    assert PROVIDER_PRESETS["ollama"].default_max_tokens == 2048
+    assert PROVIDER_PRESETS["openrouter"].default_max_tokens == 2048
+    assert PROVIDER_PRESETS["openrouter"].default_models == (
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "meta-llama/llama-3.3-70b-instruct:free",
+    )
+
+    with OpenAICompatExplainer(
+        provider="nvidia",
+        api_key="test-key",
+        language="ru",
+        min_interval_seconds=0.0,
+        transport=httpx.MockTransport(handler),
+    ) as nv_exp:
+        # 1. finish_reason="length" with content=None -> token limit reached -> fails over to 120B
+        out = nv_exp.explain(scored)
+        assert ("nvidia/nemotron-3-ultra-550b-a55b", 4096) in seen_max_tokens
+        assert ("nvidia/nemotron-3.5-super-vl-120b-a12b", 4096) in seen_max_tokens
+        assert nv_exp.last_status is not None
+        assert nv_exp.last_status.model_used == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        assert nv_exp.last_status.failures == (
+            ("nvidia/nemotron-3-ultra-550b-a55b", "token limit reached"),
+        )
+        assert "token limit reached" in out
+
+        # 2. finish_reason="length" with non-empty truncated content -> rejected & fails over!
+        mode[0] = "partial_length"
+        out_partial = nv_exp.explain(scored)
+        assert "и провер" not in out_partial
+        assert nv_exp.last_status.model_used == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        assert nv_exp.last_status.failures == (
+            ("nvidia/nemotron-3-ultra-550b-a55b", "token limit reached"),
+        )
+
+        # 3. finish_reason="MAX_TOKENS" -> rejected & fails over!
+        mode[0] = "max_tokens_reason"
+        nv_exp.explain(scored)
+        assert nv_exp.last_status.model_used == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        assert nv_exp.last_status.failures == (
+            ("nvidia/nemotron-3-ultra-550b-a55b", "token limit reached"),
+        )
+
+        # 4. finish_reason="stop" with content=None -> "empty response" (NOT "token limit reached")
+        mode[0] = "stop_empty"
+        nv_exp.explain(scored)
+        assert nv_exp.last_status.model_used == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        assert nv_exp.last_status.failures == (
+            ("nvidia/nemotron-3-ultra-550b-a55b", "empty response"),
+        )
+
+    # 5. Groq preset (900), custom provider (preset=None -> 2048), explicit override (512), and 0 -> clamp 64
+    seen_max_tokens.clear()
+    with OpenAICompatExplainer(
+        provider="groq",
+        api_key="test-key",
+        min_interval_seconds=0.0,
+        transport=httpx.MockTransport(handler),
+    ) as groq_exp:
+        groq_exp.explain(scored)
+    assert seen_max_tokens[-1] == ("llama-3.3-70b-versatile", 900)
+
+    with OpenAICompatExplainer(
+        provider="custom",
+        api_key="test-key",
+        base_url="https://example.invalid/v1",
+        models=("custom-model",),
+        min_interval_seconds=0.0,
+        transport=httpx.MockTransport(handler),
+    ) as custom_exp:
+        custom_exp.explain(scored)
+    assert seen_max_tokens[-1] == ("custom-model", 2048)
+
+    with OpenAICompatExplainer(
+        provider="nvidia",
+        api_key="test-key",
+        models=("override-model",),
+        max_tokens=512,
+        min_interval_seconds=0.0,
+        transport=httpx.MockTransport(handler),
+    ) as override_exp:
+        override_exp.explain(scored)
+    assert seen_max_tokens[-1] == ("override-model", 512)
+
+    with OpenAICompatExplainer(
+        provider="nvidia",
+        api_key="test-key",
+        models=("clamp-model",),
+        max_tokens=0,
+        min_interval_seconds=0.0,
+        transport=httpx.MockTransport(handler),
+    ) as clamp_exp:
+        clamp_exp.explain(scored)
+    assert seen_max_tokens[-1] == ("clamp-model", 64)
 
 
 def test_telegram_html_escaping_defanging_and_channel_opsec() -> None:
