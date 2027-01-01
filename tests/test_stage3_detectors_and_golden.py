@@ -21,7 +21,15 @@ from trapwatch_ton.detectors.base import ScanContext
 from trapwatch_ton.detectors.registry import build_default_registry
 from trapwatch_ton.detectors.signatures.address_poisoning import compute_affix_similarity
 from trapwatch_ton.detectors.signatures.comment_phishing import CommentPhishingDetector
-from trapwatch_ton.models import MessageRecord, Severity, TraceRecord, TransactionRecord
+from trapwatch_ton.detectors.signatures.suspicious_jetton import SuspiciousJettonDetector
+from trapwatch_ton.models import (
+    AccountSnapshot,
+    BlockBatch,
+    MessageRecord,
+    Severity,
+    TraceRecord,
+    TransactionRecord,
+)
 from trapwatch_ton.pipeline.engine import ScannerEngine
 from trapwatch_ton.registry.loader import VerifiedRegistry
 from trapwatch_ton.storage.sqlite import SCHEMA_VERSION, SQLiteStore
@@ -616,3 +624,327 @@ def test_m5_inspect_contract_does_not_misclassify_arbitrary_two_ref_contract(tmp
         assert info["decoded_storage"] is None
         assert jetton_calls[0] == 0
 
+
+def test_pton_unwrap_no_false_positive_and_evasion_guard() -> None:
+    """Verified pTON/staking wallets are trusted, genuine uncataloged pTON unwrap is allowed,
+    and scam Jettons cannot evade silent_blackhole_transfer using fake 0x01f3835d dust/third-party outs.
+    """
+    reg = VerifiedRegistry.load_default()
+    for code_hash in (
+        "7ZEGatNu46qv8p542yh6y1E3YpLqDgG8obksl83wQhs=",  # STON.fi pTON v2.1
+        "iDbS9Bs5zSy92KZsEPlmXQdSQqZgA72PFEhb1rFA0wM=",  # STON.fi pTON v1
+        "CJYh3XfgqaSuRCeeWS8T1qtcVd7NYMyew2t8KuQNFZU=",  # Tonstakers tsTON
+        "LXly9xL8OYvDL2eWmArXEZB0NKMRtX/nLSD3UQshI+Y=",  # Bemo stTON
+    ):
+        assert reg.is_verified_jetton_wallet_code(code_hash)
+
+    sender = "0:" + "11" * 32
+    dst_owner = "0:" + "22" * 32
+    attacker = "0:" + "33" * 32
+    wallet = "0:" + "44" * 32
+    master = "0:" + "55" * 32
+
+    def _make_transfer_boc(amount_raw: int) -> str:
+        body = (
+            begin_cell()
+            .store_uint(0x0F8A7EA5, 32)
+            .store_uint(1, 64)
+            .store_coins(amount_raw)
+            .store_address(Address(dst_owner))
+            .store_address(Address(sender))
+            .store_bit(0)
+            .store_coins(0)
+            .store_bit(0)
+            .end_cell()
+        )
+        return base64.b64encode(body.to_boc()).decode("ascii")
+
+    def _make_wallet_data_boc() -> str:
+        cell = (
+            begin_cell()
+            .store_coins(10_000_000_000)
+            .store_address(Address(sender))
+            .store_address(Address(master))
+            .store_ref(begin_cell().store_uint(1, 8).end_cell())
+            .end_cell()
+        )
+        return base64.b64encode(cell.to_boc()).decode("ascii")
+
+    wallet_data_boc = _make_wallet_data_boc()
+    det = SuspiciousJettonDetector()
+
+    def _run_case(
+        *,
+        trace_id: str,
+        code_hash: str | None,
+        amount_raw: int,
+        in_val: int,
+        out_msgs: tuple[MessageRecord, ...],
+        extra_txs: dict[str, TransactionRecord] | None = None,
+        parent_map: dict[str, str | None] | None = None,
+        account_snapshots: dict[str, AccountSnapshot] | None = None,
+    ) -> list[str]:
+        txs: dict[str, TransactionRecord] = {
+            "tx1": TransactionRecord(
+                tx_hash="tx1",
+                account=wallet,
+                lt=10,
+                now=1798806252,
+                in_msg=MessageRecord(
+                    msg_hash="m_in",
+                    source=sender,
+                    destination=wallet,
+                    value_nano=in_val,
+                    opcode="0x0f8a7ea5",
+                    body_boc=_make_transfer_boc(amount_raw),
+                ),
+                out_msgs=out_msgs,
+                code_hash_after=code_hash,
+                data_boc_after=wallet_data_boc,
+            )
+        }
+        order = ["tx1"]
+        if extra_txs:
+            for k, v in extra_txs.items():
+                txs[k] = v
+                order.append(k)
+        trace = TraceRecord(
+            trace_id=trace_id,
+            mc_seqno=800,
+            is_complete=True,
+            transactions_order=tuple(order),
+            transactions=txs,
+            address_book={wallet: {"interfaces": ["jetton_wallet"]}},
+            parent_map=parent_map or {},
+        )
+        ctx = ScanContext(
+            registry=reg,
+            account_loader=(
+                (lambda addrs: {a: account_snapshots[a] for a in addrs if a in account_snapshots})
+                if account_snapshots is not None
+                else None
+            ),
+        )
+        findings = det.analyze_block(BlockBatch(mc_seqno=800, traces=(trace,)), ctx)
+        return [f.evidence.get("reason", f.rule_code) for f in findings]
+
+    # 1. Verified STON.fi pTON v2.1 code hash -> zero false positives even on tiny unwrap
+    assert (
+        _run_case(
+            trace_id="tr_pton_verified",
+            code_hash="7ZEGatNu46qv8p542yh6y1E3YpLqDgG8obksl83wQhs=",
+            amount_raw=10_000,
+            in_val=173_000_000,
+            out_msgs=(
+                MessageRecord(
+                    msg_hash="m_out",
+                    source=wallet,
+                    destination=dst_owner,
+                    value_nano=172_500_000,
+                    opcode="0x01f3835d",
+                ),
+            ),
+        )
+        == []
+    )
+
+    # 1b. Verified STON.fi pTON v2.1 resolved via AccountSnapshot when tx.code_hash_after is None
+    assert (
+        _run_case(
+            trace_id="tr_pton_verified_snapshot",
+            code_hash=None,
+            amount_raw=10_000,
+            in_val=173_000_000,
+            out_msgs=(
+                MessageRecord(
+                    msg_hash="m_out",
+                    source=wallet,
+                    destination=dst_owner,
+                    value_nano=172_500_000,
+                    opcode="0x01f3835d",
+                ),
+            ),
+            account_snapshots={
+                wallet: AccountSnapshot(
+                    address=wallet,
+                    status="active",
+                    code_hash="7ZEGatNu46qv8p542yh6y1E3YpLqDgG8obksl83wQhs=",
+                    data_boc=wallet_data_boc,
+                    interfaces=("jetton_wallet",),
+                )
+            },
+        )
+        == []
+    )
+
+    # 2. Uncataloged Proxy-TON v3 releasing genuine net native TON (> attached gas, >= 90% amount) to dst_owner -> clean
+    unwrap_msg = MessageRecord(
+        msg_hash="m_out_unwrap",
+        source=wallet,
+        destination=dst_owner,
+        value_nano=1_363_987_239,
+        opcode="0x01f3835d",
+        bounce=False,
+    )
+    assert (
+        _run_case(
+            trace_id="tr_pton_uncataloged_unwrap",
+            code_hash="UncatalogedPtonV3CodeHash=",
+            amount_raw=1_190_666_860,
+            in_val=173_888_849,
+            out_msgs=(unwrap_msg,),
+            extra_txs={
+                "tx2": TransactionRecord(
+                    tx_hash="tx2",
+                    account=dst_owner,
+                    lt=11,
+                    now=1798806252,
+                    in_msg=unwrap_msg,
+                )
+            },
+            parent_map={"tx2": "tx1"},
+        )
+        == []
+    )
+
+    # 2b. Valid uncataloged unwrap PLUS third-party TON siphon >= 0.05 TON -> MUST still flag hidden_ton_siphon!
+    assert _run_case(
+        trace_id="tr_pton_unwrap_plus_siphon",
+        code_hash="UncatalogedPtonV3CodeHash=",
+        amount_raw=1_190_666_860,
+        in_val=173_888_849,
+        out_msgs=(
+            unwrap_msg,
+            MessageRecord(
+                msg_hash="m_siphon",
+                source=wallet,
+                destination=attacker,
+                value_nano=80_000_000,
+                opcode=None,
+            ),
+        ),
+        extra_txs={
+            "tx2": TransactionRecord(
+                tx_hash="tx2",
+                account=dst_owner,
+                lt=11,
+                now=1798806252,
+                in_msg=unwrap_msg,
+            )
+        },
+        parent_map={"tx2": "tx1"},
+    ) == ["hidden_ton_siphon"]
+
+    # 3. Adversarial evasion (1-nanoTON delta): fake 6-decimal USDT returns victim's gas + 1 nanoTON -> STILL flagged!
+    assert _run_case(
+        trace_id="tr_scam_fake_unwrap_1nano_delta",
+        code_hash="ScamJettonCodeHash=",
+        amount_raw=50_000_000,
+        in_val=100_000_000,
+        out_msgs=(
+            MessageRecord(
+                msg_hash="m_out_1n",
+                source=wallet,
+                destination=dst_owner,
+                value_nano=100_000_001,
+                opcode="0x01f3835d",
+            ),
+        ),
+    ) == ["silent_blackhole_transfer"]
+
+    # 3b. Adversarial evasion (partial unwrap): net released (400M) < 90% of amount (1B) -> STILL flagged!
+    assert _run_case(
+        trace_id="tr_scam_fake_unwrap_partial",
+        code_hash="ScamJettonCodeHash=",
+        amount_raw=1_000_000_000,
+        in_val=100_000_000,
+        out_msgs=(
+            MessageRecord(
+                msg_hash="m_out_part",
+                source=wallet,
+                destination=dst_owner,
+                value_nano=500_000_000,
+                opcode="0x01f3835d",
+            ),
+        ),
+    ) == ["silent_blackhole_transfer"]
+
+    # 3c. Adversarial evasion (0-decimal dust): amount=100 raw units, net_released=100 nanoTON (< 0.01 TON) -> STILL flagged!
+    assert _run_case(
+        trace_id="tr_scam_fake_unwrap_dust",
+        code_hash="ScamJettonCodeHash=",
+        amount_raw=100,
+        in_val=100_000_000,
+        out_msgs=(
+            MessageRecord(
+                msg_hash="m_out_dust",
+                source=wallet,
+                destination=dst_owner,
+                value_nano=100_000_100,
+                opcode="0x01f3835d",
+            ),
+        ),
+    ) == ["silent_blackhole_transfer"]
+
+    # 4. Adversarial evasion: scam Jetton emits 0x01f3835d to attacker instead of dst_owner -> STILL flagged!
+    assert _run_case(
+        trace_id="tr_scam_fake_unwrap_wrong_dst",
+        code_hash="ScamJettonCodeHash=",
+        amount_raw=1_000_000_000,
+        in_val=100_000_000,
+        out_msgs=(
+            MessageRecord(
+                msg_hash="m_out_att",
+                source=wallet,
+                destination=attacker,
+                value_nano=1_100_000_000,
+                opcode="0x01f3835d",
+            ),
+        ),
+    ) == ["silent_blackhole_transfer"]
+
+    # 5. Adversarial evasion (real TVM bounce-back): bounce=True to rejecting contract bounces TON back -> STILL flagged!
+    bounceable_unwrap = MessageRecord(
+        msg_hash="m_out_bounceable",
+        source=wallet,
+        destination=dst_owner,
+        value_nano=1_100_000_000,
+        opcode="0x01f3835d",
+        bounce=True,
+        bounced=False,
+    )
+    bounce_return = MessageRecord(
+        msg_hash="m_bounce_back",
+        source=dst_owner,
+        destination=wallet,
+        value_nano=1_095_000_000,
+        opcode="0xffffffff",
+        bounced=True,
+    )
+    assert _run_case(
+        trace_id="tr_scam_fake_unwrap_child_bounce",
+        code_hash="ScamJettonCodeHash=",
+        amount_raw=1_000_000_000,
+        in_val=100_000_000,
+        out_msgs=(bounceable_unwrap,),
+        extra_txs={
+            "tx2": TransactionRecord(
+                tx_hash="tx2",
+                account=dst_owner,
+                lt=11,
+                now=1798806252,
+                aborted=True,
+                compute_exit_code=35,
+                in_msg=bounceable_unwrap,
+                out_msgs=(bounce_return,),
+            ),
+            "tx3": TransactionRecord(
+                tx_hash="tx3",
+                account=wallet,
+                lt=12,
+                now=1798806252,
+                in_msg=bounce_return,
+            ),
+        },
+        parent_map={"tx2": "tx1", "tx3": "tx2"},
+    ) == ["silent_blackhole_transfer"]
