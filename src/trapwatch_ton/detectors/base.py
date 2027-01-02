@@ -14,6 +14,8 @@ from trapwatch_ton.ton.address import safe_normalize
 AccountLoader = Callable[[Sequence[str]], dict[str, AccountSnapshot]]
 NftLoader = Callable[[Sequence[str]], dict[str, dict[str, Any]]]
 JettonMasterLoader = Callable[[Sequence[str]], dict[str, dict[str, Any]]]
+GetMethodLoader = Callable[[str, str], dict[str, Any] | None]
+DEFAULT_MAX_GET_METHODS_PER_SCAN = 6
 
 
 class ScanContext:
@@ -33,6 +35,8 @@ class ScanContext:
         account_loader: AccountLoader | None = None,
         nft_loader: NftLoader | None = None,
         jetton_master_loader: JettonMasterLoader | None = None,
+        get_method_loader: GetMethodLoader | None = None,
+        max_get_methods: int = DEFAULT_MAX_GET_METHODS_PER_SCAN,
         watched_addresses: set[str] | None = None,
         error_sink: Callable[[str, str, str], None] | None = None,
     ) -> None:
@@ -42,11 +46,15 @@ class ScanContext:
         self._account_loader = account_loader
         self._nft_loader = nft_loader
         self._jetton_master_loader = jetton_master_loader
+        self._get_method_loader = get_method_loader
+        self._max_get_methods = max(0, int(max_get_methods))
+        self._get_method_calls = 0
         self._watched_addresses = watched_addresses
         self._error_sink = error_sink
         self._account_cache: dict[str, AccountSnapshot | None] = {}
         self._nft_cache: dict[str, dict[str, Any] | None] = {}
         self._jetton_master_cache: dict[str, dict[str, Any] | None] = {}
+        self._get_method_cache: dict[tuple[str, str], dict[str, Any] | None] = {}
 
     def report_error(self, detector_id: str, scope: str, error: str) -> None:
         """Surface an isolated per-trace error from a block-level detector to the runner."""
@@ -139,6 +147,22 @@ class ScanContext:
         if not norm:
             return None
         return self.get_jetton_masters([norm]).get(norm)
+
+    def run_get_method(self, address: str, method: str) -> dict[str, Any] | None:
+        """Selectively invoke a cached, budgeted read-only TVM get-method."""
+        norm = safe_normalize(address)
+        cleaned_method = method.strip()
+        if not norm or not cleaned_method:
+            return None
+        key = (norm, cleaned_method)
+        if key in self._get_method_cache:
+            return self._get_method_cache[key]
+        if self._get_method_loader is None or self._get_method_calls >= self._max_get_methods:
+            return None
+        self._get_method_calls += 1
+        result = self._get_method_loader(norm, cleaned_method)
+        self._get_method_cache[key] = result
+        return result
 
     def is_known_attacker(self, address: str | None) -> bool:
         """True if `address` is in the verified attacker registry or watched_actors table."""

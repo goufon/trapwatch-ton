@@ -175,6 +175,7 @@ def build_default_registry() -> DetectorRegistry:
     from trapwatch_ton.detectors.anomalies import (
         MultiAssetDrainDetector,
         TaintClusterDetector,
+        UnknownContractTrapDetector,
         ValueLossOnFailureDetector,
     )
     from trapwatch_ton.detectors.signatures import (
@@ -198,4 +199,5 @@ def build_default_registry() -> DetectorRegistry:
     registry.register(ValueLossOnFailureDetector())
     registry.register(MultiAssetDrainDetector())
     registry.register(TaintClusterDetector())
+    registry.register(UnknownContractTrapDetector())
     return registry

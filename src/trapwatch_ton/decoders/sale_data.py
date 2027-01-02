@@ -234,7 +234,7 @@ def check_untrusted_marketplace(
     can send arbitrary messages from the sale contract, enabling hidden Teleitem auctions).
     We also validate `fee_wallet` against self-fee and known attacker clusters.
     """
-    if sd.version in (*LEGACY_V3_VERSIONS, "v4r1"):
+    if sd.version in (*LEGACY_V3_VERSIONS, "v4r1", "unknown_get_sale_data"):
         mp = sd.marketplace
         if not mp:
             return "missing_marketplace"

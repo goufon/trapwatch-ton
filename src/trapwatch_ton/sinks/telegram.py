@@ -30,7 +30,8 @@ import certifi
 import httpx
 
 from trapwatch_ton.explainer.base import tonviewer_tx_url
-from trapwatch_ton.models import ScoredFinding, Severity
+from trapwatch_ton.models import ImpactStatus, ScoredFinding, Severity
+from trapwatch_ton.pipeline.impact import format_lead_time
 from trapwatch_ton.sinks.base import DeliveryReceipt
 from trapwatch_ton.storage.sqlite import SQLiteStore
 from trapwatch_ton.ton.address import safe_normalize, to_friendly
@@ -169,6 +170,37 @@ def format_telegram_html(
     ]
 
     meta_lines: list[str] = []
+    if scored.impact is not None:
+        imp = scored.impact
+        lbl = "Статус" if language == "ru" else "Impact"
+        if imp.status == ImpactStatus.CONFIRMED_VICTIM:
+            lead = format_lead_time(imp.lead_time_seconds, language=language)
+            loss_s = format_ton(imp.confirmed_loss_nano)
+            if language == "ru":
+                val = f"ПОДТВЕРЖДЁННЫЙ УЩЕРБ — жертв: {imp.victims_count}"
+                if imp.confirmed_loss_nano > 0:
+                    val += f", потери: {loss_s} TON"
+                if lead:
+                    val += f" (обнаружено за {lead} до первой жертвы)"
+            else:
+                val = f"CONFIRMED VICTIM — {imp.victims_count} victim(s)"
+                if imp.confirmed_loss_nano > 0:
+                    val += f", {loss_s} TON lost"
+                if lead:
+                    val += f" (detected {lead} before first victim)"
+        elif imp.status == ImpactStatus.ATTEMPTED:
+            val = (
+                "Попытка атаки (потери не подтверждены)"
+                if language == "ru"
+                else "Attack attempted (no confirmed loss yet)"
+            )
+        else:
+            val = (
+                "Ловушка найдена ДО потерь (0 жертв)"
+                if language == "ru"
+                else "Caught pre-exploit (0 victims so far)"
+            )
+        meta_lines.append(f"<b>{lbl}:</b> {html.escape(val, quote=True)}")
     if f.loss_nano > 0:
         lbl = "Оценка потерь" if language == "ru" else "Estimated loss"
         meta_lines.append(f"<b>{lbl}:</b> {html.escape(format_ton(f.loss_nano), quote=True)} TON")

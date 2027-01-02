@@ -201,6 +201,7 @@ def build_quarantined_prompt_payload(scored: ScoredFinding) -> dict[str, Any]:
             "attacker_addresses_total": len(attackers_all),
             "victim_addresses": victims_all[:MAX_PROMPT_ADDRESSES],
             "victim_addresses_total": len(victims_all),
+            "impact": raw.get("impact"),
             "evidence": evidence_obj,
         },
         "quarantined_untrusted_onchain_text": {

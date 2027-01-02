@@ -111,7 +111,11 @@ def extract_atomic_wallet_outflow(
     victim_ifaces = (trace.address_book.get(victim) or {}).get("interfaces") or ()
     if ctx.registry.is_safe_infrastructure(victim, interfaces=victim_ifaces):
         return None
-    is_highload = any("highload" in str(i).lower() for i in victim_ifaces)
+    is_highload = any(
+        tag in str(i).lower()
+        for i in victim_ifaces
+        for tag in ("highload", "preprocessed")
+    )
 
     # Narrowly collect ONLY protocol contract destinations from DeFi/marketplace/staking actions
     # (never arbitrary `referral_address`, `seller`, or `recipient` fields that drainers can spoof).

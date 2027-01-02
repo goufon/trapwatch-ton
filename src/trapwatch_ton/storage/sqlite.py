@@ -28,8 +28,10 @@ from trapwatch_ton.registry.loader import VerifiedRegistry
 from trapwatch_ton.ton.address import safe_normalize, to_friendly
 from trapwatch_ton.ton.units import utc_now_iso
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 DEFAULT_MAX_COUNTERPARTY_ROWS = 100_000
+DEFAULT_MAX_SHADOW_ROWS = 20_000
+_VALID_SHADOW_STATUSES = frozenset({"open", "reviewed_benign", "promoted_to_detector"})
 
 _SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -133,6 +135,76 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_alert_log_sent_once
 
 CREATE INDEX IF NOT EXISTS idx_alert_log_fp_sink_status
     ON alert_log (fingerprint, sink_name, status);
+
+CREATE TABLE IF NOT EXISTS tracked_traps (
+    trap_address TEXT NOT NULL,
+    finding_fingerprint TEXT NOT NULL,
+    trap_kind TEXT NOT NULL,
+    detector_id TEXT NOT NULL,
+    rule_code TEXT NOT NULL,
+    expected_victim TEXT,
+    excluded_actors_json TEXT NOT NULL DEFAULT '[]',
+    detected_mc_seqno INTEGER,
+    detected_utime INTEGER,
+    detected_at TEXT NOT NULL,
+    first_hit_mc_seqno INTEGER,
+    first_hit_utime INTEGER,
+    first_hit_trace_id TEXT,
+    first_hit_at TEXT,
+    victims_count INTEGER NOT NULL DEFAULT 0,
+    confirmed_loss_nano INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'active',
+    PRIMARY KEY (trap_address, finding_fingerprint),
+    FOREIGN KEY (finding_fingerprint) REFERENCES findings(fingerprint) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_tracked_traps_addr
+    ON tracked_traps (trap_address, status);
+CREATE INDEX IF NOT EXISTS idx_tracked_traps_fp
+    ON tracked_traps (finding_fingerprint);
+
+CREATE TABLE IF NOT EXISTS victim_hits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    finding_fingerprint TEXT NOT NULL,
+    trap_address TEXT NOT NULL,
+    victim_address TEXT NOT NULL,
+    trace_id TEXT NOT NULL,
+    tx_hash TEXT NOT NULL,
+    mc_seqno INTEGER,
+    hit_utime INTEGER,
+    asset_kind TEXT NOT NULL,
+    asset_id TEXT NOT NULL DEFAULT 'TON',
+    loss_nano INTEGER NOT NULL DEFAULT 0,
+    lead_time_seconds INTEGER,
+    evidence_json TEXT NOT NULL DEFAULT '{}',
+    recorded_at TEXT NOT NULL,
+    UNIQUE (trap_address, victim_address, trace_id, asset_kind, asset_id),
+    FOREIGN KEY (finding_fingerprint) REFERENCES findings(fingerprint) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_victim_hits_fp
+    ON victim_hits (finding_fingerprint);
+CREATE INDEX IF NOT EXISTS idx_victim_hits_trap
+    ON victim_hits (trap_address);
+
+CREATE TABLE IF NOT EXISTS shadow_candidates (
+    candidate_key TEXT PRIMARY KEY,
+    bucket TEXT NOT NULL,
+    mc_seqno INTEGER,
+    trace_id TEXT NOT NULL,
+    subject_address TEXT,
+    value_nano INTEGER NOT NULL DEFAULT 0,
+    novelty_score INTEGER NOT NULL DEFAULT 0,
+    summary TEXT NOT NULL,
+    details_json TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    first_seen_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_shadow_status_score
+    ON shadow_candidates (status, novelty_score DESC, mc_seqno DESC);
+CREATE INDEX IF NOT EXISTS idx_shadow_mc_seqno
+    ON shadow_candidates (mc_seqno);
 """
 
 
@@ -325,6 +397,15 @@ class SQLiteStore:
                 (payload_json, scored.finding.fingerprint),
             )
 
+    def update_finding_payload_json(self, fingerprint: str, payload: dict[str, Any]) -> None:
+        """Update stored JSON payload dictionary for an existing finding fingerprint."""
+        payload_json = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+        with self._lock, self._conn:
+            self._conn.execute(
+                "UPDATE findings SET payload_json = ? WHERE fingerprint = ?",
+                (payload_json, fingerprint),
+            )
+
     def list_findings(
         self,
         *,
@@ -375,6 +456,36 @@ class SQLiteStore:
             alerts_sent = self._conn.execute(
                 "SELECT COUNT(*) AS cnt FROM alert_log WHERE status = 'sent'"
             ).fetchone()["cnt"]
+            tracked_traps = self._conn.execute(
+                """
+                SELECT COUNT(DISTINCT t.trap_address) AS cnt
+                FROM tracked_traps t
+                JOIN findings f ON f.fingerprint = t.finding_fingerprint
+                WHERE t.status IN ('active', 'exploited')
+                  AND f.status != 'false_positive'
+                """
+            ).fetchone()["cnt"]
+            exploited_traps = self._conn.execute(
+                """
+                SELECT COUNT(DISTINCT t.trap_address) AS cnt
+                FROM tracked_traps t
+                JOIN findings f ON f.fingerprint = t.finding_fingerprint
+                WHERE t.victims_count > 0
+                  AND t.status IN ('active', 'exploited')
+                  AND f.status != 'false_positive'
+                """
+            ).fetchone()["cnt"]
+            victim_hits_row = self._conn.execute(
+                """
+                SELECT COUNT(*) AS cnt, COALESCE(SUM(vh.loss_nano), 0) AS total_loss
+                FROM victim_hits vh
+                JOIN findings f ON f.fingerprint = vh.finding_fingerprint
+                WHERE f.status != 'false_positive'
+                """
+            ).fetchone()
+            shadow_open = self._conn.execute(
+                "SELECT COUNT(*) AS cnt FROM shadow_candidates WHERE status = 'open'"
+            ).fetchone()["cnt"]
         by_severity = {str(r["severity"]): int(r["cnt"]) for r in sev_rows}
         return {
             "cursor_mc_seqno": int(cursor_row["last_mc_seqno"]) if cursor_row else None,
@@ -384,6 +495,11 @@ class SQLiteStore:
             "watched_actors": int(actors_count),
             "actor_edges": int(edges_count),
             "alerts_sent": int(alerts_sent),
+            "tracked_traps": int(tracked_traps),
+            "exploited_traps": int(exploited_traps),
+            "victim_hits": int(victim_hits_row["cnt"]),
+            "confirmed_loss_nano": int(victim_hits_row["total_loss"]),
+            "shadow_candidates_open": int(shadow_open),
         }
 
     # --- Watched actors / dynamic attacker graph ---
@@ -916,6 +1032,11 @@ class SQLiteStore:
                 "UPDATE findings SET status = ? WHERE fingerprint = ?",
                 (finding_status, fingerprint),
             )
+            if finding_status == "false_positive":
+                self._conn.execute(
+                    "UPDATE tracked_traps SET status = 'dismissed' WHERE finding_fingerprint = ?",
+                    (fingerprint,),
+                )
             return True
 
     def finalize_alert_moderation(
@@ -961,6 +1082,11 @@ class SQLiteStore:
                 "UPDATE findings SET status = ? WHERE fingerprint = ?",
                 (finding_status, fingerprint),
             )
+            if finding_status == "false_positive":
+                self._conn.execute(
+                    "UPDATE tracked_traps SET status = 'dismissed' WHERE finding_fingerprint = ?",
+                    (fingerprint,),
+                )
             return True
 
     def revert_alert_moderation_pending(self, fingerprint: str, sink_name: str) -> None:
@@ -1024,6 +1150,573 @@ class SQLiteStore:
             item["moderation_status"] = r["moderation_status"]
             out.append(item)
         return out
+
+    # --- Stage 5: Tracked traps, confirmed victim hits, and shadow blind-spot discovery ---
+
+    def register_tracked_trap(
+        self,
+        *,
+        trap_address: str,
+        finding_fingerprint: str,
+        trap_kind: str,
+        detector_id: str,
+        rule_code: str,
+        expected_victim: str | None = None,
+        excluded_actors: Sequence[str] = (),
+        detected_mc_seqno: int | None = None,
+        detected_utime: int | None = None,
+    ) -> bool:
+        """Idempotently register an active trap/attacker address for post-detection victim tracking."""
+        norm_trap = safe_normalize(trap_address)
+        if not norm_trap:
+            return False
+        norm_expected = safe_normalize(expected_victim) if expected_victim else None
+        norm_excluded = sorted(
+            {n for a in excluded_actors if (n := safe_normalize(a)) is not None}
+        )
+        now = utc_now_iso()
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                """
+                INSERT OR IGNORE INTO tracked_traps (
+                    trap_address, finding_fingerprint, trap_kind, detector_id, rule_code,
+                    expected_victim, excluded_actors_json, detected_mc_seqno, detected_utime,
+                    detected_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    norm_trap,
+                    finding_fingerprint,
+                    trap_kind,
+                    detector_id,
+                    rule_code,
+                    norm_expected,
+                    json.dumps(norm_excluded, ensure_ascii=True),
+                    detected_mc_seqno,
+                    detected_utime,
+                    now,
+                ),
+            )
+            return cur.rowcount == 1
+
+    def get_active_traps_for_addresses(
+        self,
+        addresses: Sequence[str],
+    ) -> list[dict[str, Any]]:
+        """Batch-fetch tracked traps matching any canonical address touched in a block."""
+        unique = sorted({n for a in addresses if (n := safe_normalize(a)) is not None})
+        if not unique:
+            return []
+        rows_out: list[dict[str, Any]] = []
+        with self._lock:
+            for start in range(0, len(unique), 400):
+                chunk = unique[start : start + 400]
+                placeholders = ",".join("?" for _ in chunk)
+                rows = self._conn.execute(
+                    f"""
+                    SELECT t.trap_address, t.finding_fingerprint, t.trap_kind, t.detector_id, t.rule_code,
+                           t.expected_victim, t.excluded_actors_json, t.detected_mc_seqno, t.detected_utime,
+                           t.detected_at, t.first_hit_mc_seqno, t.first_hit_utime, t.first_hit_trace_id,
+                           t.first_hit_at, t.victims_count, t.confirmed_loss_nano, t.status
+                    FROM tracked_traps t
+                    JOIN findings f ON f.fingerprint = t.finding_fingerprint
+                    WHERE t.trap_address IN ({placeholders})
+                      AND t.status IN ('active', 'exploited')
+                      AND f.status != 'false_positive'
+                    ORDER BY COALESCE(t.detected_utime, 999999999999) ASC, t.detected_at ASC, t.rowid ASC
+                    """,  # noqa: S608
+                    chunk,
+                ).fetchall()
+                for r in rows:
+                    item = dict(r)
+                    try:
+                        item["excluded_actors"] = json.loads(item.pop("excluded_actors_json") or "[]")
+                    except ValueError:
+                        item["excluded_actors"] = []
+                    rows_out.append(item)
+        return rows_out
+
+    def record_victim_hit(
+        self,
+        *,
+        finding_fingerprint: str,
+        trap_address: str,
+        victim_address: str,
+        trace_id: str,
+        tx_hash: str,
+        mc_seqno: int | None,
+        hit_utime: int | None,
+        asset_kind: str,
+        asset_id: str = "TON",
+        loss_nano: int = 0,
+        evidence: dict[str, Any] | None = None,
+        is_initial_finding_hit: bool = False,
+    ) -> dict[str, Any] | None:
+        """Atomically record a physical confirmed victim hit (idempotent per trap/victim/trace/asset).
+
+        Deduplicates physical hits by `(trap_address, victim_address, trace_id, asset_kind, asset_id)`
+        so multiple findings referencing the same trap address NEVER inflate hit counts or losses.
+        """
+        norm_trap = safe_normalize(trap_address)
+        norm_victim = safe_normalize(victim_address)
+        if not norm_trap or not norm_victim:
+            return None
+        safe_loss = max(0, int(loss_nano))
+        now = utc_now_iso()
+        with self._lock, self._conn:
+            trap_row = self._conn.execute(
+                """
+                SELECT t.detected_utime, t.first_hit_utime, t.first_hit_trace_id, t.victims_count
+                FROM tracked_traps t
+                JOIN findings f ON f.fingerprint = t.finding_fingerprint
+                WHERE t.trap_address = ?
+                  AND t.finding_fingerprint = ?
+                  AND t.status IN ('active', 'exploited')
+                  AND f.status != 'false_positive'
+                """,
+                (norm_trap, finding_fingerprint),
+            ).fetchone()
+            if trap_row is None:
+                return None
+
+            detected_utime = trap_row["detected_utime"]
+            lead_time: int | None = None
+            if (
+                not is_initial_finding_hit
+                and detected_utime is not None
+                and hit_utime is not None
+                and int(hit_utime) > int(detected_utime)
+            ):
+                lead_time = int(hit_utime) - int(detected_utime)
+
+            cur = self._conn.execute(
+                """
+                INSERT OR IGNORE INTO victim_hits (
+                    finding_fingerprint, trap_address, victim_address, trace_id, tx_hash,
+                    mc_seqno, hit_utime, asset_kind, asset_id, loss_nano, lead_time_seconds,
+                    evidence_json, recorded_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    finding_fingerprint,
+                    norm_trap,
+                    norm_victim,
+                    trace_id,
+                    tx_hash,
+                    mc_seqno,
+                    hit_utime,
+                    asset_kind,
+                    asset_id,
+                    safe_loss,
+                    lead_time,
+                    json.dumps(evidence or {}, ensure_ascii=False, sort_keys=True),
+                    now,
+                ),
+            )
+            if cur.rowcount != 1:
+                return None
+
+            was_first_hit = int(trap_row["victims_count"]) == 0
+            # Aggregate across physical hits for this trap_address (scoped to expected_victim when set)
+            matching_traps = self._conn.execute(
+                """
+                SELECT t.finding_fingerprint, t.expected_victim, t.detected_utime,
+                       t.first_hit_utime, t.first_hit_trace_id
+                FROM tracked_traps t
+                JOIN findings f ON f.fingerprint = t.finding_fingerprint
+                WHERE t.trap_address = ?
+                  AND t.status IN ('active', 'exploited')
+                  AND f.status != 'false_positive'
+                """,
+                (norm_trap,),
+            ).fetchall()
+
+            updated_fingerprints: list[str] = []
+            primary_victims = 0
+            primary_loss = 0
+            primary_first_lead: int | None = None
+            primary_first_trace: str | None = trace_id
+
+            for tr in matching_traps:
+                tr_fp = str(tr["finding_fingerprint"])
+                exp_v = tr["expected_victim"]
+                if exp_v is not None and exp_v != norm_victim and tr_fp != finding_fingerprint:
+                    continue
+                if exp_v is not None:
+                    agg = self._conn.execute(
+                        """
+                        SELECT COUNT(DISTINCT victim_address) AS distinct_victims,
+                               COALESCE(SUM(loss_nano), 0) AS total_loss
+                        FROM victim_hits
+                        WHERE trap_address = ?
+                          AND (victim_address = ? OR finding_fingerprint = ?)
+                        """,
+                        (norm_trap, exp_v, tr_fp),
+                    ).fetchone()
+                else:
+                    agg = self._conn.execute(
+                        """
+                        SELECT COUNT(DISTINCT victim_address) AS distinct_victims,
+                               COALESCE(SUM(loss_nano), 0) AS total_loss
+                        FROM victim_hits
+                        WHERE trap_address = ?
+                        """,
+                        (norm_trap,),
+                    ).fetchone()
+                d_victims = int(agg["distinct_victims"])
+                t_loss = int(agg["total_loss"])
+                prev_first_utime = tr["first_hit_utime"]
+                prev_first_trace = tr["first_hit_trace_id"]
+                update_first = (
+                    prev_first_trace is None
+                    or (prev_first_utime is None and hit_utime is not None)
+                    or (
+                        hit_utime is not None
+                        and prev_first_utime is not None
+                        and int(hit_utime) < int(prev_first_utime)
+                    )
+                )
+                if update_first:
+                    self._conn.execute(
+                        """
+                        UPDATE tracked_traps
+                        SET victims_count = ?,
+                            confirmed_loss_nano = ?,
+                            status = 'exploited',
+                            first_hit_mc_seqno = ?,
+                            first_hit_utime = ?,
+                            first_hit_trace_id = ?,
+                            first_hit_at = ?
+                        WHERE trap_address = ? AND finding_fingerprint = ?
+                        """,
+                        (
+                            d_victims,
+                            t_loss,
+                            mc_seqno,
+                            hit_utime,
+                            trace_id,
+                            now,
+                            norm_trap,
+                            tr_fp,
+                        ),
+                    )
+                    eff_first_utime = hit_utime
+                    eff_first_trace = trace_id
+                else:
+                    self._conn.execute(
+                        """
+                        UPDATE tracked_traps
+                        SET victims_count = ?,
+                            confirmed_loss_nano = ?,
+                            status = 'exploited'
+                        WHERE trap_address = ? AND finding_fingerprint = ?
+                        """,
+                        (d_victims, t_loss, norm_trap, tr_fp),
+                    )
+                    eff_first_utime = prev_first_utime
+                    eff_first_trace = prev_first_trace
+
+                updated_fingerprints.append(tr_fp)
+                if tr_fp == finding_fingerprint:
+                    primary_victims = d_victims
+                    primary_loss = t_loss
+                    primary_first_trace = eff_first_trace
+                    tr_det = tr["detected_utime"]
+                    if (
+                        not is_initial_finding_hit
+                        and tr_det is not None
+                        and eff_first_utime is not None
+                        and int(eff_first_utime) > int(tr_det)
+                    ):
+                        primary_first_lead = int(eff_first_utime) - int(tr_det)
+
+            return {
+                "trap_address": norm_trap,
+                "finding_fingerprint": finding_fingerprint,
+                "updated_fingerprints": updated_fingerprints,
+                "victim_address": norm_victim,
+                "victims_count": primary_victims,
+                "confirmed_loss_nano": primary_loss,
+                "lead_time_seconds": primary_first_lead,
+                "first_hit_trace_id": primary_first_trace,
+                "is_first_hit": was_first_hit,
+            }
+
+    def get_impact_for_finding(self, fingerprint: str) -> dict[str, Any] | None:
+        """Return rolled-up physical victim impact across all active traps of a finding."""
+        with self._lock:
+            traps = self._conn.execute(
+                """
+                SELECT trap_address, expected_victim, detected_utime
+                FROM tracked_traps
+                WHERE finding_fingerprint = ? AND status IN ('active', 'exploited')
+                """,
+                (fingerprint,),
+            ).fetchall()
+            if not traps:
+                return None
+
+            min_detected: int | None = None
+            seen_victims: set[str] = set()
+            seen_hit_ids: set[int] = set()
+            total_loss = 0
+            best_first_hit: tuple[int, int, str] | None = None  # (utime_sort, id, trace_id)
+            best_first_utime: int | None = None
+
+            for tr in traps:
+                det_u = tr["detected_utime"]
+                if det_u is not None and (min_detected is None or int(det_u) < min_detected):
+                    min_detected = int(det_u)
+                exp_v = tr["expected_victim"]
+                if exp_v is not None:
+                    rows = self._conn.execute(
+                        """
+                        SELECT id, victim_address, loss_nano, trace_id, hit_utime
+                        FROM victim_hits
+                        WHERE trap_address = ?
+                          AND (victim_address = ? OR finding_fingerprint = ?)
+                        """,
+                        (tr["trap_address"], exp_v, fingerprint),
+                    ).fetchall()
+                else:
+                    rows = self._conn.execute(
+                        """
+                        SELECT id, victim_address, loss_nano, trace_id, hit_utime
+                        FROM victim_hits
+                        WHERE trap_address = ?
+                        """,
+                        (tr["trap_address"],),
+                    ).fetchall()
+                for hr in rows:
+                    hid = int(hr["id"])
+                    if hid in seen_hit_ids:
+                        continue
+                    seen_hit_ids.add(hid)
+                    seen_victims.add(str(hr["victim_address"]))
+                    total_loss += int(hr["loss_nano"])
+                    hu = hr["hit_utime"]
+                    sort_key = (int(hu) if hu is not None else 999999999999, hid, str(hr["trace_id"]))
+                    if best_first_hit is None or sort_key < best_first_hit:
+                        best_first_hit = sort_key
+                        best_first_utime = int(hu) if hu is not None else None
+
+        lead_time: int | None = None
+        if (
+            best_first_utime is not None
+            and min_detected is not None
+            and best_first_utime > min_detected
+        ):
+            lead_time = best_first_utime - min_detected
+        return {
+            "victims_count": len(seen_victims),
+            "confirmed_loss_nano": total_loss,
+            "lead_time_seconds": lead_time,
+            "first_hit_trace_id": best_first_hit[2] if best_first_hit is not None else None,
+        }
+
+    def list_tracked_traps(
+        self,
+        *,
+        only_exploited: bool = False,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        """List active/exploited tracked traps ordered by confirmed victim impact and recency."""
+        safe_limit = max(1, int(limit))
+        clauses = ["t.status IN ('active', 'exploited')", "f.status != 'false_positive'"]
+        if only_exploited:
+            clauses.append("t.victims_count > 0")
+        where = "WHERE " + " AND ".join(clauses)
+        with self._lock:
+            rows = self._conn.execute(
+                f"""
+                SELECT t.trap_address, t.finding_fingerprint, t.trap_kind, t.detector_id,
+                       t.rule_code, t.expected_victim, t.detected_mc_seqno, t.detected_utime,
+                       t.detected_at, t.first_hit_mc_seqno, t.first_hit_utime,
+                       t.first_hit_trace_id, t.first_hit_at, t.victims_count,
+                       t.confirmed_loss_nano, t.status, f.severity, f.score
+                FROM tracked_traps t
+                JOIN findings f ON f.fingerprint = t.finding_fingerprint
+                {where}
+                ORDER BY t.victims_count DESC, t.confirmed_loss_nano DESC, t.detected_at DESC
+                LIMIT ?
+                """,  # noqa: S608
+                (safe_limit,),
+            ).fetchall()
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            item = dict(r)
+            lead_time: int | None = None
+            if (
+                item["detected_utime"] is not None
+                and item["first_hit_utime"] is not None
+                and int(item["first_hit_utime"]) > int(item["detected_utime"])
+            ):
+                lead_time = int(item["first_hit_utime"]) - int(item["detected_utime"])
+            item["lead_time_seconds"] = lead_time
+            out.append(item)
+        return out
+
+    def list_victim_hits(
+        self,
+        finding_fingerprint: str | None = None,
+        *,
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        """List confirmed victim hits (optionally filtered to one finding)."""
+        safe_limit = max(1, int(limit))
+        with self._lock:
+            if finding_fingerprint is not None:
+                rows = self._conn.execute(
+                    """
+                    SELECT id, finding_fingerprint, trap_address, victim_address, trace_id,
+                           tx_hash, mc_seqno, hit_utime, asset_kind, asset_id, loss_nano,
+                           lead_time_seconds, evidence_json, recorded_at
+                    FROM victim_hits
+                    WHERE finding_fingerprint = ?
+                    ORDER BY id DESC
+                    LIMIT ?
+                    """,
+                    (finding_fingerprint, safe_limit),
+                ).fetchall()
+            else:
+                rows = self._conn.execute(
+                    """
+                    SELECT id, finding_fingerprint, trap_address, victim_address, trace_id,
+                           tx_hash, mc_seqno, hit_utime, asset_kind, asset_id, loss_nano,
+                           lead_time_seconds, evidence_json, recorded_at
+                    FROM victim_hits
+                    ORDER BY id DESC
+                    LIMIT ?
+                    """,
+                    (safe_limit,),
+                ).fetchall()
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            item = dict(r)
+            try:
+                item["evidence"] = json.loads(item.pop("evidence_json") or "{}")
+            except ValueError:
+                item["evidence"] = {}
+            out.append(item)
+        return out
+
+    def record_shadow_candidate(
+        self,
+        *,
+        candidate_key: str,
+        bucket: str,
+        trace_id: str,
+        summary: str,
+        details: dict[str, Any],
+        mc_seqno: int | None = None,
+        subject_address: str | None = None,
+        value_nano: int = 0,
+        novelty_score: int = 50,
+        max_rows: int = DEFAULT_MAX_SHADOW_ROWS,
+    ) -> bool:
+        """Persist an unflagged shadow blind-spot candidate with bounded table pruning."""
+        norm_subj = safe_normalize(subject_address) if subject_address else None
+        clamped_score = max(0, min(100, int(novelty_score)))
+        now = utc_now_iso()
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                """
+                INSERT OR IGNORE INTO shadow_candidates (
+                    candidate_key, bucket, mc_seqno, trace_id, subject_address,
+                    value_nano, novelty_score, summary, details_json, status, first_seen_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)
+                """,
+                (
+                    candidate_key,
+                    bucket,
+                    mc_seqno,
+                    trace_id,
+                    norm_subj,
+                    max(0, int(value_nano)),
+                    clamped_score,
+                    summary,
+                    json.dumps(details, ensure_ascii=False, sort_keys=True),
+                    now,
+                ),
+            )
+            inserted = cur.rowcount == 1
+            if inserted and max_rows > 0:
+                total = int(
+                    self._conn.execute("SELECT COUNT(*) AS cnt FROM shadow_candidates").fetchone()["cnt"]
+                )
+                excess = total - max_rows
+                if excess > 0:
+                    self._conn.execute(
+                        """
+                        DELETE FROM shadow_candidates
+                        WHERE candidate_key IN (
+                            SELECT candidate_key FROM shadow_candidates
+                            ORDER BY CASE WHEN status = 'open' THEN 1 ELSE 0 END ASC,
+                                     novelty_score ASC,
+                                     first_seen_at ASC
+                            LIMIT ?
+                        )
+                        """,
+                        (excess,),
+                    )
+                    still_present = self._conn.execute(
+                        "SELECT 1 FROM shadow_candidates WHERE candidate_key = ?",
+                        (candidate_key,),
+                    ).fetchone()
+                    return still_present is not None
+            return inserted
+
+    def list_shadow_candidates(
+        self,
+        *,
+        bucket: str | None = None,
+        status: str | None = "open",
+        limit: int = 50,
+    ) -> list[dict[str, Any]]:
+        """List shadow blind-spot candidates sorted by novelty score and recency."""
+        safe_limit = max(1, int(limit))
+        clauses: list[str] = []
+        params: list[Any] = []
+        if status is not None:
+            clauses.append("status = ?")
+            params.append(status)
+        if bucket is not None:
+            clauses.append("bucket = ?")
+            params.append(bucket)
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        params.append(safe_limit)
+        with self._lock:
+            rows = self._conn.execute(
+                f"""
+                SELECT candidate_key, bucket, mc_seqno, trace_id, subject_address,
+                       value_nano, novelty_score, summary, details_json, status, first_seen_at
+                FROM shadow_candidates
+                {where}
+                ORDER BY novelty_score DESC, COALESCE(mc_seqno, 0) DESC, first_seen_at DESC
+                LIMIT ?
+                """,  # noqa: S608
+                params,
+            ).fetchall()
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            item = dict(r)
+            try:
+                item["details"] = json.loads(item.pop("details_json") or "{}")
+            except ValueError:
+                item["details"] = {}
+            out.append(item)
+        return out
+
+    def update_shadow_candidate_status(self, candidate_key: str, status: str) -> bool:
+        """Mark a shadow candidate as `open`, `reviewed_benign`, or `promoted_to_detector`."""
+        if status not in _VALID_SHADOW_STATUSES:
+            raise ValueError(f"Invalid shadow status {status!r}")
+        with self._lock, self._conn:
+            cur = self._conn.execute(
+                "UPDATE shadow_candidates SET status = ? WHERE candidate_key = ?",
+                (status, candidate_key),
+            )
+            return cur.rowcount == 1
 
 
 def _hex_prefix_upper_bound(prefix: str) -> str | None:

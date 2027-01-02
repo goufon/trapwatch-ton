@@ -14,12 +14,15 @@ from dataclasses import replace
 from pathlib import Path
 
 from trapwatch_ton import __version__
+from trapwatch_ton.chain.parser import parse_masterchain_head
 from trapwatch_ton.config import ScannerConfig
 from trapwatch_ton.detectors.registry import build_default_registry
 from trapwatch_ton.emulator.acton import build_emulator_from_config
+from trapwatch_ton.explainer.base import tonviewer_tx_url
 from trapwatch_ton.explainer.llm import build_explainer_from_config
 from trapwatch_ton.models import Severity
 from trapwatch_ton.pipeline.engine import ScannerEngine, _scored_from_payload
+from trapwatch_ton.pipeline.impact import format_lead_time
 from trapwatch_ton.registry.loader import VerifiedRegistry
 from trapwatch_ton.sinks.base import AlertSink
 from trapwatch_ton.sinks.console import ConsoleSink
@@ -31,8 +34,9 @@ from trapwatch_ton.sinks.telegram import (
     TelegramModerationWorker,
 )
 from trapwatch_ton.storage.sqlite import SQLiteStore
-from trapwatch_ton.ton.address import AddressError
+from trapwatch_ton.ton.address import AddressError, to_friendly
 from trapwatch_ton.ton.client import ToncenterClient, ToncenterError
+from trapwatch_ton.ton.units import format_ton
 
 
 def _positive_int(raw: str) -> int:
@@ -88,6 +92,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Persist mc_seqno to the ingestion cursor after scanning.",
     )
+    p_block.add_argument(
+        "--shadow",
+        action="store_true",
+        help="Also record unflagged borderline traces into SQLite shadow_candidates.",
+    )
 
     p_trace = sub.add_parser("check-trace", help="Analyze a single trace by trace_id or tx_hash.")
     p_trace.add_argument("hash", help="TON trace_id or transaction hash.")
@@ -114,6 +123,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Run a single catch-up tick and exit.",
     )
+    p_watch.add_argument(
+        "--shadow",
+        action="store_true",
+        help="Also collect unflagged borderline traces into SQLite shadow_candidates.",
+    )
 
     p_explain = sub.add_parser(
         "explain",
@@ -139,6 +153,50 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Telegram getUpdates long-poll timeout in seconds (default: 0 for --once, 20 otherwise).",
     )
+
+    p_shadow = sub.add_parser(
+        "shadow-audit",
+        help="Inspect unflagged blind-spot candidates (or scan N live blocks in shadow mode).",
+    )
+    p_shadow.add_argument(
+        "--blocks",
+        type=_positive_int,
+        default=None,
+        help="Optional number of recent live masterchain blocks to scan into shadow_candidates.",
+    )
+    p_shadow.add_argument(
+        "--from-seqno",
+        type=_positive_int,
+        default=None,
+        help="Optional starting mc_seqno when --blocks is set.",
+    )
+    p_shadow.add_argument(
+        "--bucket",
+        default=None,
+        help="Filter shadow candidates by bucket (e.g. failed_value_loss, failed_nft_action).",
+    )
+    p_shadow.add_argument(
+        "--limit",
+        type=_positive_int,
+        default=25,
+        help="Maximum shadow candidates to display (default: 25).",
+    )
+
+    p_impact = sub.add_parser(
+        "impact",
+        help="Show tracked traps, confirmed victim hits, total losses, and scanner lead times.",
+    )
+    p_impact.add_argument(
+        "--only-exploited",
+        action="store_true",
+        help="Show only traps with >= 1 confirmed victim hit.",
+    )
+    p_impact.add_argument(
+        "--limit",
+        type=_positive_int,
+        default=25,
+        help="Maximum tracked traps to display (default: 25).",
+    )
     return parser
 
 
@@ -150,6 +208,8 @@ def _resolve_config(args: argparse.Namespace) -> ScannerConfig:
         cfg = replace(cfg, min_severity=Severity(args.min_severity))
     if args.jsonl is not None:
         cfg = replace(cfg, jsonl_path=args.jsonl)
+    if getattr(args, "shadow", False):
+        cfg = replace(cfg, shadow_discovery=True)
     return cfg
 
 
@@ -255,6 +315,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "watched_actors": 0,
                     "actor_edges": 0,
                     "alerts_sent": 0,
+                    "tracked_traps": 0,
+                    "exploited_traps": 0,
+                    "victim_hits": 0,
+                    "confirmed_loss_nano": 0,
+                    "shadow_candidates_open": 0,
                     "db_initialized": False,
                 }
             payload = {
@@ -287,6 +352,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"Findings: {payload['storage']['total_findings']} | "
                     f"Watched actors: {payload['storage']['watched_actors']} | "
                     f"Detectors: {payload['active_detectors']}"
+                )
+                print(
+                    f"Tracked traps: {payload['storage'].get('tracked_traps', 0)} "
+                    f"(exploited: {payload['storage'].get('exploited_traps', 0)}, "
+                    f"victim hits: {payload['storage'].get('victim_hits', 0)}, "
+                    f"confirmed loss: {format_ton(payload['storage'].get('confirmed_loss_nano', 0))} TON) | "
+                    f"Shadow open: {payload['storage'].get('shadow_candidates_open', 0)}"
                 )
                 print(
                     f"Explainer: {config.llm_provider} ({config.llm_language}) | "
@@ -355,6 +427,144 @@ def main(argv: Sequence[str] | None = None) -> int:
                 else:
                     loop_timeout = 20 if args.poll_timeout is None else args.poll_timeout
                     worker.poll_forever(poll_timeout=loop_timeout)
+            return 0
+
+        if args.command == "impact":
+            if not config.db_path.is_file():
+                traps_list: list[dict] = []
+                stats_obj = {
+                    "tracked_traps": 0,
+                    "exploited_traps": 0,
+                    "victim_hits": 0,
+                    "confirmed_loss_nano": 0,
+                }
+            else:
+                with SQLiteStore(config.db_path) as store:
+                    traps_list = store.list_tracked_traps(
+                        only_exploited=args.only_exploited,
+                        limit=args.limit,
+                    )
+                    stats_obj = store.stats()
+            for item in traps_list:
+                item["trap_user_friendly"] = to_friendly(
+                    item["trap_address"],
+                    bounceable=(
+                        item["trap_kind"]
+                        in ("nft_sale_honeypot", "unknown_contract_trap", "taint_contract", "malicious_jetton")
+                    ),
+                )
+                item["confirmed_loss_ton"] = format_ton(int(item["confirmed_loss_nano"]))
+            out_payload = {
+                "summary": {
+                    "tracked_traps": stats_obj.get("tracked_traps", 0),
+                    "exploited_traps": stats_obj.get("exploited_traps", 0),
+                    "victim_hits": stats_obj.get("victim_hits", 0),
+                    "confirmed_loss_nano": stats_obj.get("confirmed_loss_nano", 0),
+                    "confirmed_loss_ton": format_ton(int(stats_obj.get("confirmed_loss_nano", 0))),
+                },
+                "traps": traps_list,
+            }
+            if args.json:
+                print(json.dumps(out_payload, ensure_ascii=False, indent=2))
+            elif not traps_list:
+                print("No tracked traps recorded yet.")
+            else:
+                s = out_payload["summary"]
+                print(
+                    f"Tracked traps: {s['tracked_traps']} | Exploited: {s['exploited_traps']} | "
+                    f"Victim hits: {s['victim_hits']} | Confirmed loss: {s['confirmed_loss_ton']} TON"
+                )
+                for item in traps_list:
+                    status_lbl = (
+                        f"EXPLOITED ({item['victims_count']} victim(s), {item['confirmed_loss_ton']} TON)"
+                        if item["victims_count"] > 0
+                        else "PRE-EXPLOIT (0 victims)"
+                    )
+                    lead = format_lead_time(item.get("lead_time_seconds"), language="en")
+                    lead_s = f" | lead={lead}" if lead else ""
+                    print(
+                        f"- [{status_lbl}{lead_s}] {item['trap_kind']} ({item['rule_code']}) "
+                        f"{item['trap_user_friendly']} fp={item['finding_fingerprint'][:12]}"
+                    )
+            return 0
+
+        if args.command == "shadow-audit":
+            if args.blocks is None:
+                if args.from_seqno is not None:
+                    raise ValueError("--from-seqno requires --blocks in `trapwatch shadow-audit`.")
+                if not config.db_path.is_file():
+                    cands: list[dict] = []
+                else:
+                    with SQLiteStore(config.db_path) as store:
+                        cands = store.list_shadow_candidates(bucket=args.bucket, limit=args.limit)
+                if args.json:
+                    print(json.dumps({"candidates": cands}, ensure_ascii=False, indent=2))
+                elif not cands:
+                    print("No open shadow blind-spot candidates in database.")
+                else:
+                    print(f"Top {len(cands)} open shadow blind-spot candidate(s):")
+                    for c in cands:
+                        print(
+                            f"- [novelty={c['novelty_score']:2d}] {c['bucket']} mc={c['mc_seqno']} "
+                            f"| {c['summary']} | {tonviewer_tx_url(c['trace_id'])}"
+                        )
+                return 0
+
+            # Live shadow-audit runs quietly with zero alert sinks and deterministic explainer
+            shadow_cfg = replace(config, shadow_discovery=True)
+            with (
+                SQLiteStore(shadow_cfg.db_path) as store,
+                ToncenterClient(
+                    api_key=shadow_cfg.toncenter_api_key,
+                    base_url=shadow_cfg.toncenter_base_url,
+                ) as client,
+            ):
+                shadow_engine = ScannerEngine(
+                    config=shadow_cfg,
+                    client=client,
+                    store=store,
+                    registry=registry,
+                    detectors=detectors,
+                    sinks=(),
+                )
+                if args.from_seqno is not None:
+                    start_seq = args.from_seqno
+                    end_seq = start_seq + args.blocks - 1
+                else:
+                    head_seq, _, _ = parse_masterchain_head(client.masterchain_info())
+                    end_seq = max(1, head_seq - shadow_cfg.confirmation_lag)
+                    start_seq = max(1, end_seq - args.blocks + 1)
+                scanned_traces = 0
+                flagged_total = 0
+                shadow_added = 0
+                for seq in range(start_seq, end_seq + 1):
+                    rep = shadow_engine.scan_block(seq, update_cursor=False)
+                    scanned_traces += rep.traces_scanned
+                    flagged_total += len(rep.findings)
+                    shadow_added += rep.shadow_candidates_added
+                cands = store.list_shadow_candidates(bucket=args.bucket, limit=args.limit)
+            out_obj = {
+                "blocks_scanned": end_seq - start_seq + 1,
+                "start_seqno": start_seq,
+                "end_seqno": end_seq,
+                "traces_scanned": scanned_traces,
+                "findings_flagged": flagged_total,
+                "shadow_candidates_added": shadow_added,
+                "candidates": cands,
+            }
+            if args.json:
+                print(json.dumps(out_obj, ensure_ascii=False, indent=2))
+            else:
+                print(
+                    f"Shadow audit {start_seq}..{end_seq} ({out_obj['blocks_scanned']} blocks, "
+                    f"{scanned_traces} traces): flagged={flagged_total}, "
+                    f"new_shadow_candidates={shadow_added}"
+                )
+                for c in cands:
+                    print(
+                        f"- [novelty={c['novelty_score']:2d}] {c['bucket']} mc={c['mc_seqno']} "
+                        f"| {c['summary']} | {tonviewer_tx_url(c['trace_id'])}"
+                    )
             return 0
 
         with ExitStack() as stack:
@@ -446,6 +656,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                                 f"  - [{sf['severity'].upper()} {sf['score']}/100] "
                                 f"{sf['rule_code']}: {sf['title']}"
                             )
+                    if info.get("tracked_traps"):
+                        for trp in info["tracked_traps"]:
+                            print(
+                                f"Impact:   tracked trap ({trp['trap_kind']}, "
+                                f"victims={trp['victims_count']}, "
+                                f"confirmed_loss={format_ton(int(trp['confirmed_loss_nano']))} TON)"
+                            )
                     print(f"Note:     {info['note']}")
                 return 0
 
@@ -485,6 +702,7 @@ def _report_to_dict(report, *, emulation: dict | None = None) -> dict:
         "alerts_emitted": report.alerts_emitted,
         "truncated": report.truncated,
         "cursor_advanced": report.cursor_advanced,
+        "shadow_candidates_added": report.shadow_candidates_added,
         "detector_errors": [
             {"detector_id": e.detector_id, "scope": e.scope, "error": e.error}
             for e in report.detector_errors

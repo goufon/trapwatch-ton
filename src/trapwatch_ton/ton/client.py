@@ -1,7 +1,8 @@
 """Hardened Toncenter v3 HTTP client: the single network boundary for chain reads.
 
 Guarantees:
-- strictly read-only HTTP GET requests (never broadcasts external messages);
+- strictly read-only HTTP GET requests plus allowlisted read-only POST `/runGetMethod`
+  (never broadcasts external messages or mutates chain state);
 - enforces HTTPS base URLs (local loopback HTTP allowed only for local mocks/proxies);
 - explicit certifi CA bundle verification when using real network transport;
 - custom User-Agent (Toncenter rejects default Python user-agents with 403);
@@ -32,6 +33,16 @@ from trapwatch_ton.ton.untrusted import strip_control_chars
 BASE_URL = "https://toncenter.com/api/v3"
 USER_AGENT = "trapwatch-ton/0.1"
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+# Strict allowlist of read-only TVM get-methods for `/api/v3/runGetMethod`
+ALLOWED_GET_METHODS = frozenset(
+    {
+        "get_sale_data",
+        "get_nft_data",
+        "get_authority_address",
+        "get_jetton_data",
+        "get_wallet_data",
+    }
+)
 
 
 class ToncenterError(RuntimeError):
@@ -100,6 +111,7 @@ class ToncenterClient:
             timeout=timeout,
             transport=transport,
             verify=verify,
+            follow_redirects=False,
         )
 
     def __repr__(self) -> str:
@@ -128,12 +140,16 @@ class ToncenterClient:
         else:
             self._sleep(seconds)
 
-    def get(
+    def _request(
         self,
+        http_method: str,
         path: str,
+        *,
         params: list[tuple[str, Any]] | dict[str, Any] | None = None,
-    ) -> dict[str, Any]:
-        """Execute a rate-limited, retried GET request returning a JSON object."""
+        json_body: dict[str, Any] | None = None,
+        return_none_on_404_422: bool = False,
+    ) -> dict[str, Any] | None:
+        """Execute a rate-limited, retried read-only HTTP request returning a JSON object."""
         last_problem = ""
         for attempt in range(1, self._max_attempts + 1):
             if self._stop_event is not None and self._stop_event.is_set():
@@ -142,7 +158,10 @@ class ToncenterClient:
             if self._stop_event is not None and self._stop_event.is_set():
                 raise ToncenterError(f"{path}: aborted due to shutdown")
             try:
-                response = self._http.get(path, params=params)
+                if http_method == "GET":
+                    response = self._http.get(path, params=params)
+                else:
+                    response = self._http.post(path, json=json_body)
             except httpx.TransportError as exc:
                 last_problem = f"network error: {type(exc).__name__}"
             else:
@@ -154,6 +173,8 @@ class ToncenterClient:
                     if not isinstance(payload, dict):
                         raise ToncenterError(f"{path}: expected JSON object")
                     return payload
+                if return_none_on_404_422 and response.status_code in (404, 422):
+                    return None
                 if response.status_code == 429 or response.status_code >= 500:
                     last_problem = f"HTTP {response.status_code}"
                     retry_after = _retry_after_seconds(response)
@@ -170,6 +191,49 @@ class ToncenterClient:
                 self._pause(base_wait * random.uniform(0.5, 1.0))  # noqa: S311
         raise ToncenterError(
             f"{path}: failed after {self._max_attempts} attempts ({last_problem})"
+        )
+
+    def get(
+        self,
+        path: str,
+        params: list[tuple[str, Any]] | dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Execute a rate-limited, retried GET request returning a JSON object."""
+        payload = self._request("GET", path, params=params)
+        if payload is None:
+            raise ToncenterError(f"{path}: unexpected empty response")
+        return payload
+
+    def run_get_method(
+        self,
+        address: str,
+        method: str,
+        *,
+        stack: Sequence[dict[str, Any]] = (),
+    ) -> dict[str, Any] | None:
+        """Execute a strictly read-only allowlisted TVM get-method via `/api/v3/runGetMethod`.
+
+        Returns None when the account is uninitialized/not found (HTTP 404/422), while still
+        propagating transient rate-limit/5xx/network errors as `ToncenterError`.
+        """
+        cleaned_method = method.strip()
+        if cleaned_method not in ALLOWED_GET_METHODS:
+            raise ValueError(
+                f"Disallowed get-method {cleaned_method!r} "
+                f"(allowed: {', '.join(sorted(ALLOWED_GET_METHODS))})"
+            )
+        norm = safe_normalize(address)
+        if norm is None:
+            raise ValueError(f"Invalid TON address for run_get_method: {address!r}")
+        return self._request(
+            "POST",
+            "/runGetMethod",
+            json_body={
+                "address": to_raw_upper(norm),
+                "method": cleaned_method,
+                "stack": list(stack),
+            },
+            return_none_on_404_422=True,
         )
 
     def _wait_for_slot(self) -> None:

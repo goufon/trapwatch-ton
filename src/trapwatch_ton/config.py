@@ -65,6 +65,9 @@ class ScannerConfig:
     emulator_max_per_block: int = 3
     emulator_timeout_seconds: float = 10.0
 
+    # Stage 5: optional quiet shadow blind-spot discovery collector
+    shadow_discovery: bool = False
+
     def __repr__(self) -> str:
         return (
             f"ScannerConfig(db_path={self.db_path!r}, "
@@ -196,6 +199,7 @@ class ScannerConfig:
         acton_project_dir = Path(acton_dir_raw) if acton_dir_raw else None
         emu_max = _parse_int_env(merged, "TRAPWATCH_EMULATOR_MAX_PER_BLOCK", 3)
         emu_timeout = _parse_float_env(merged, "TRAPWATCH_EMULATOR_TIMEOUT", 10.0)
+        shadow_discovery = _parse_bool_env(merged, "TRAPWATCH_SHADOW_DISCOVERY", False)
 
         return cls(
             db_path=Path(db_raw),
@@ -223,6 +227,7 @@ class ScannerConfig:
             acton_project_dir=acton_project_dir,
             emulator_max_per_block=emu_max,
             emulator_timeout_seconds=emu_timeout,
+            shadow_discovery=shadow_discovery,
         )
 
 
@@ -244,6 +249,17 @@ def _parse_float_env(merged: dict[str, str], key: str, default: float) -> float:
         return float(raw)
     except ValueError as exc:
         raise ValueError(f"Invalid number for {key}={raw!r}") from exc
+
+
+def _parse_bool_env(merged: dict[str, str], key: str, default: bool) -> bool:
+    raw = (merged.get(key) or "").strip().lower()
+    if not raw:
+        return default
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    raise ValueError(f"Invalid boolean for {key}={raw!r} (expected true/false)")
 
 
 def _split_csv(value: str) -> tuple[str, ...]:

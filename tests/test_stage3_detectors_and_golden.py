@@ -218,9 +218,9 @@ def test_sqlite_v1_to_v2_migration_hop_protection_and_counterparty_pruning(tmp_p
     conn.commit()
     conn.close()
 
-    # Reopen with Stage 3 SQLiteStore -> must migrate cleanly to SCHEMA_VERSION == 2
+    # Reopen with current SQLiteStore -> must migrate cleanly from v1 to latest SCHEMA_VERSION (>= 2)
     with SQLiteStore(db_file) as store:
-        assert SCHEMA_VERSION == 2
+        assert SCHEMA_VERSION >= 2
         assert store.get_cursor().last_mc_seqno == 55555
         legacy_actor = store.get_watched_actor(seed_addr)
         assert legacy_actor is not None

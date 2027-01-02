@@ -448,6 +448,7 @@ def test_cli_offline_status_detectors_and_error_guards(tmp_path: Path, capsys: p
         "anom_value_loss_on_failure",
         "anom_multi_asset_drain",
         "anom_taint_cluster",
+        "anom_unknown_contract_trap",
     ]
 
     # Invalid mc_seqno rejected by argparse

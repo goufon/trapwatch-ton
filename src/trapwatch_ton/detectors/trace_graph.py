@@ -100,9 +100,13 @@ def sum_ton_returned_in_subtree(
     total = 0
     seen: set[tuple[object, ...]] = set()
     for tx in subtree_txs:
-        if tx.account != recipient and not tx.aborted and not tx.compute_failed and not tx.action_failed:
+        if tx.account != recipient:
+            tx_ok = not tx.aborted and not tx.compute_failed and not tx.action_failed
             for msg in tx.out_msgs:
                 if msg.destination != recipient or msg.value_nano <= 0:
+                    continue
+                # Validator bounce phase emits `bounced=True` refunds even when `tx.aborted` is True.
+                if not tx_ok and not msg.bounced:
                     continue
                 key = msg_dedup_key(msg, fallback_src=tx.account, fallback_dst=recipient)
                 if key in seen:
@@ -135,14 +139,16 @@ def compute_subtree_net_flows(subtree_txs: list[TransactionRecord]) -> dict[str,
                 seen.add(key)
                 flows[tx.in_msg.source] = flows.get(tx.in_msg.source, 0) - tx.in_msg.value_nano
                 flows[tx.account] = flows.get(tx.account, 0) + tx.in_msg.value_nano
-        if not tx.aborted and not tx.compute_failed and not tx.action_failed:
-            for msg in tx.out_msgs:
-                if not msg.destination or msg.value_nano <= 0:
-                    continue
-                key = msg_dedup_key(msg, fallback_src=tx.account, fallback_dst=msg.destination)
-                if key in seen:
-                    continue
-                seen.add(key)
-                flows[tx.account] = flows.get(tx.account, 0) - msg.value_nano
-                flows[msg.destination] = flows.get(msg.destination, 0) + msg.value_nano
+        tx_ok = not tx.aborted and not tx.compute_failed and not tx.action_failed
+        for msg in tx.out_msgs:
+            if not msg.destination or msg.value_nano <= 0:
+                continue
+            if not tx_ok and not msg.bounced:
+                continue
+            key = msg_dedup_key(msg, fallback_src=tx.account, fallback_dst=msg.destination)
+            if key in seen:
+                continue
+            seen.add(key)
+            flows[tx.account] = flows.get(tx.account, 0) - msg.value_nano
+            flows[msg.destination] = flows.get(msg.destination, 0) + msg.value_nano
     return flows
