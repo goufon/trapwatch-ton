@@ -22,6 +22,10 @@ from typing import Any
 from pytoniq_core import Cell
 
 from trapwatch_ton.decoders.boc_utils import extract_state_init_cells
+from trapwatch_ton.decoders.get_method_decoders import (
+    parse_get_nft_data_stack,
+    parse_get_sale_data_stack,
+)
 from trapwatch_ton.decoders.nft_data import decode_nft_item
 from trapwatch_ton.decoders.sale_data import (
     SALE_VERSIONS,
@@ -58,17 +62,27 @@ def audit_sale_contract(
     live_sale_snap: AccountSnapshot | None = None,
     ref_utime: int | None = None,
     preparsed_sale: SaleDetails | None = None,
+    allow_get_method_fallback: bool = False,
 ) -> list[Finding]:
-    """Audit a single fixed-price sale contract's BoC storage and NFT escrow custody."""
+    """Audit a single fixed-price sale contract's BoC storage (or `get_sale_data`) and NFT custody."""
     code_entry = ctx.registry.lookup_code(sale_snap.code_hash)
-    if (
-        code_entry is None
-        or code_entry.contract_type != "fixprice_sale"
-        or code_entry.version not in SALE_VERSIONS
-    ):
-        return []
+    known_sale_ver = (
+        code_entry.version
+        if (
+            code_entry is not None
+            and code_entry.contract_type == "fixprice_sale"
+            and code_entry.version in SALE_VERSIONS
+        )
+        else None
+    )
 
-    sd = preparsed_sale if preparsed_sale is not None else decode_sale(sale_snap.data_boc, code_entry.version)
+    sd = preparsed_sale
+    if sd is None and known_sale_ver is not None:
+        sd = decode_sale(sale_snap.data_boc, known_sale_ver)
+    if sd is None and sale_snap.status == "active":
+        has_sale_iface = any("nft_sale" in str(i).lower() for i in sale_snap.interfaces)
+        if allow_get_method_fallback or has_sale_iface:
+            sd = parse_get_sale_data_stack(ctx.run_get_method(sale_addr, "get_sale_data"))
     if sd is None:
         return []
 
@@ -162,11 +176,17 @@ def audit_sale_contract(
     check_live_custody = True
     if from_trace is not None:
         live_snap = live_sale_snap if live_sale_snap is not None else ctx.get_account_state(sale_addr)
-        live_sd = (
-            decode_sale(live_snap.data_boc, code_entry.version)
-            if live_snap is not None and live_snap.status == "active"
-            else None
-        )
+        if known_sale_ver is not None:
+            live_sd = (
+                decode_sale(live_snap.data_boc, known_sale_ver)
+                if live_snap is not None and live_snap.status == "active"
+                else None
+            )
+        elif sd.version == "unknown_get_sale_data":
+            # `get_sale_data` already queried live on-chain state
+            live_sd = sd
+        else:
+            live_sd = None
         check_live_custody = bool(live_sd is not None and not live_sd.complete)
 
         # Historical offline guard: genuine Fragment gift_v1 deploys in state=0 and flips to
@@ -306,6 +326,28 @@ def audit_sale_contract(
         if isinstance(item, dict):
             live_nft_owner = safe_normalize(item.get("owner_address"))
             used_indexer_fallback = True
+    if live_nft_owner is None:
+        # Selective read-only TVM getter fallback for unknown/unindexed NFT contracts
+        nft_gm = parse_get_nft_data_stack(ctx.run_get_method(nft_norm, "get_nft_data"))
+        if nft_gm is not None:
+            if not nft_gm.initialized:
+                findings.append(
+                    _phantom_finding(
+                        sd=sd,
+                        sale_addr=sale_addr,
+                        nft_norm=nft_norm,
+                        owner_norm=owner_norm,
+                        affected=affected,
+                        mc_seqno=mc_seqno,
+                        trace_id=trace_id,
+                        tx_hashes=tx_hashes,
+                        actual_owner=None,
+                        actual_status="uninitialized_get_nft_data",
+                    )
+                )
+                return findings
+            live_nft_owner = nft_gm.owner_address
+            used_indexer_fallback = False
 
     if live_nft_owner is not None and live_nft_owner != sale_addr:
         # Suppress `/nft/items` indexer-lag FP if this trace just delivered ownership_assigned to sale_addr
@@ -469,13 +511,42 @@ def _extract_trace_candidates(
             if data_cell is not None:
                 entry["data_cell"] = data_cell
             need_fetch.add(tx.account)
-        elif tx.is_deploy and code_hash is None:
-            entry = candidates.setdefault(
-                tx.account,
-                {"tx_hashes": [], "code_hash": None, "data_boc": data_boc, "data_cell": data_cell},
+        elif tx.is_deploy and code_entry is None:
+            ifaces = (trace.address_book.get(tx.account) or {}).get("interfaces") or ()
+            is_non_sale_iface = any(
+                tag in str(i).lower()
+                for i in ifaces
+                for tag in ("wallet_", "tg_wallet", "jetton_", "nft_item", "nft_collection", "teleitem")
             )
-            entry["tx_hashes"].append(tx.tx_hash)
-            need_fetch.add(tx.account)
+            if not is_non_sale_iface:
+                entry = candidates.setdefault(
+                    tx.account,
+                    {
+                        "tx_hashes": [],
+                        "code_hash": code_hash,
+                        "data_boc": data_boc,
+                        "data_cell": data_cell,
+                        "sale_hint": any("nft_sale" in str(i).lower() for i in ifaces),
+                    },
+                )
+                entry["tx_hashes"].append(tx.tx_hash)
+                need_fetch.add(tx.account)
+        else:
+            ifaces = (trace.address_book.get(tx.account) or {}).get("interfaces") or ()
+            if any("nft_sale" in str(i).lower() for i in ifaces):
+                entry = candidates.setdefault(
+                    tx.account,
+                    {
+                        "tx_hashes": [],
+                        "code_hash": code_hash,
+                        "data_boc": data_boc,
+                        "data_cell": data_cell,
+                        "sale_hint": True,
+                    },
+                )
+                entry["tx_hashes"].append(tx.tx_hash)
+                entry["sale_hint"] = True
+                need_fetch.add(tx.account)
 
     for act in trace.actions:
         if act.action_type in _LISTING_ACTION_TYPES:
@@ -484,10 +555,17 @@ def _extract_trace_candidates(
                 d.get("sale") or d.get("sale_address") or d.get("sale_contract")
             )
             if sale_addr:
-                candidates.setdefault(
+                entry = candidates.setdefault(
                     sale_addr,
-                    {"tx_hashes": [], "code_hash": None, "data_boc": None, "data_cell": None},
+                    {
+                        "tx_hashes": [],
+                        "code_hash": None,
+                        "data_boc": None,
+                        "data_cell": None,
+                        "sale_hint": True,
+                    },
                 )
+                entry["sale_hint"] = True
                 need_fetch.add(sale_addr)
 
     return candidates, need_fetch
@@ -541,37 +619,54 @@ class SaleStorageAuditDetector(BaseDetector):
                 live_snap = live_sales.get(sale_addr)
                 code_hash = info["code_hash"] or (live_snap.code_hash if live_snap else None)
                 code_entry = ctx.registry.lookup_code(code_hash)
-                if (
-                    code_entry is None
-                    or code_entry.contract_type != "fixprice_sale"
-                    or code_entry.version not in SALE_VERSIONS
-                ):
-                    continue
+                known_sale = (
+                    code_entry is not None
+                    and code_entry.contract_type == "fixprice_sale"
+                    and code_entry.version in SALE_VERSIONS
+                )
                 data_boc = info["data_boc"]
                 data_cell = info["data_cell"]
-                live_sd = (
-                    decode_sale(live_snap.data_boc, code_entry.version)
-                    if live_snap is not None and live_snap.status == "active" and live_snap.data_boc
-                    else None
-                )
+                live_sd: SaleDetails | None = None
                 preparsed: SaleDetails | None = None
-                if data_boc:
-                    preparsed = decode_sale(data_boc, code_entry.version)
-                elif data_cell is not None:
-                    si_sd = decode_sale_cell(data_cell, code_entry.version)
-                    # Single-trace deploy-then-activate listings have a pending StateInit
-                    # (owner=addr_none / state=0) while live_snap holds the activated terms;
-                    # prefer active live_sd there, keeping StateInit for historical cancelled deploys.
-                    if live_sd is not None and not live_sd.complete and (
-                        si_sd is None or si_sd.complete or len(info["tx_hashes"]) > 1
-                    ):
+                if known_sale:
+                    assert code_entry is not None
+                    live_sd = (
+                        decode_sale(live_snap.data_boc, code_entry.version)
+                        if live_snap is not None and live_snap.status == "active" and live_snap.data_boc
+                        else None
+                    )
+                    if data_boc:
+                        preparsed = decode_sale(data_boc, code_entry.version)
+                    elif data_cell is not None:
+                        si_sd = decode_sale_cell(data_cell, code_entry.version)
+                        # Single-trace deploy-then-activate listings have a pending StateInit
+                        # (owner=addr_none / state=0) while live_snap holds the activated terms;
+                        # prefer active live_sd there, keeping StateInit for historical cancelled deploys.
+                        if live_sd is not None and not live_sd.complete and (
+                            si_sd is None or si_sd.complete or len(info["tx_hashes"]) > 1
+                        ):
+                            preparsed = live_sd
+                            data_boc = live_snap.data_boc if live_snap else None
+                        else:
+                            preparsed = si_sd
+                    elif live_sd is not None:
                         preparsed = live_sd
                         data_boc = live_snap.data_boc if live_snap else None
-                    else:
-                        preparsed = si_sd
-                elif live_sd is not None:
-                    preparsed = live_sd
-                    data_boc = live_snap.data_boc if live_snap else None
+                else:
+                    # Unknown-bytecode sale contract: selectively probe `get_sale_data` when hinted
+                    live_ifaces = live_snap.interfaces if live_snap is not None else ()
+                    is_hinted_sale = bool(info.get("sale_hint")) or any(
+                        "nft_sale" in str(i).lower() for i in live_ifaces
+                    )
+                    if (
+                        is_hinted_sale
+                        and live_snap is not None
+                        and live_snap.status == "active"
+                    ):
+                        live_sd = parse_get_sale_data_stack(
+                            ctx.run_get_method(sale_addr, "get_sale_data")
+                        )
+                        preparsed = live_sd
                 if preparsed is None:
                     continue
                 snap_for_audit = AccountSnapshot(
@@ -580,6 +675,7 @@ class SaleStorageAuditDetector(BaseDetector):
                     balance_nano=live_snap.balance_nano if live_snap else 0,
                     code_hash=code_hash,
                     data_boc=data_boc,
+                    interfaces=live_snap.interfaces if live_snap else (),
                 )
                 # Only prefetch live NFT if the sale is STILL live & active (avoid wasting RPC on sold/cancelled!)
                 if trace.is_complete and live_sd is not None and not live_sd.complete:

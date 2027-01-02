@@ -18,6 +18,7 @@ from trapwatch_ton.chain.parser import (
     parse_trace,
 )
 from trapwatch_ton.config import ScannerConfig
+from trapwatch_ton.decoders.get_method_decoders import parse_get_sale_data_stack
 from trapwatch_ton.decoders.jetton_data import decode_jetton_master
 from trapwatch_ton.decoders.sale_data import SALE_VERSIONS, decode_sale
 from trapwatch_ton.decoders.telemint_data import decode_telemint
@@ -27,7 +28,23 @@ from trapwatch_ton.detectors.signatures.sale_storage_audit import audit_sale_con
 from trapwatch_ton.detectors.signatures.suspicious_jetton import audit_jetton_master
 from trapwatch_ton.emulator.base import NoopEmulator, TransactionEmulator
 from trapwatch_ton.explainer.base import DeterministicExplainer, Explainer
-from trapwatch_ton.models import AccountSnapshot, BlockBatch, DetectorKind, Finding, ScoredFinding, Severity
+from trapwatch_ton.models import (
+    AccountSnapshot,
+    BlockBatch,
+    DetectorKind,
+    Finding,
+    ImpactStatus,
+    ImpactSummary,
+    ScoredFinding,
+    Severity,
+    TraceRecord,
+)
+from trapwatch_ton.pipeline.impact import (
+    classify_initial_impact,
+    detect_victim_hits_in_batch,
+    register_traps_for_finding,
+)
+from trapwatch_ton.pipeline.shadow import collect_shadow_candidates_in_batch
 from trapwatch_ton.registry.loader import VerifiedRegistry
 from trapwatch_ton.scoring.engine import ScoringEngine
 from trapwatch_ton.sinks.base import AlertSink, DeliveryReceipt
@@ -91,6 +108,7 @@ class BlockScanReport:
     alerts_emitted: int = 0
     truncated: bool = False
     cursor_advanced: bool = False
+    shadow_candidates_added: int = 0
     detector_errors: tuple[DetectorErrorRecord, ...] = ()
     sink_errors: tuple[str, ...] = field(default_factory=tuple)
 
@@ -182,6 +200,7 @@ class ScannerEngine:
             account_loader=load_accounts,
             nft_loader=load_nfts,
             jetton_master_loader=load_jetton_masters,
+            get_method_loader=self.client.run_get_method,
             watched_addresses=watched_addresses,
         )
 
@@ -237,16 +256,41 @@ class ScannerEngine:
             enabled=self.config.enabled_detectors,
             disabled=self.config.disabled_detectors,
         )
+        # Check for real victims sending funds to previously tracked traps (zero extra RPC)
+        victim_escalations = detect_victim_hits_in_batch(
+            block,
+            store=self.store,
+            registry=self.registry,
+        )
+        if victim_escalations:
+            raw_findings = [*raw_findings, *victim_escalations]
+
+        trace_utimes = _extract_trace_utimes(block.traces, fallback_utime=block.gen_utime)
+
         # Refresh watched set so newly propagated cluster edges in this block inform scoring
         watched = self.store.list_watched_addresses()
-        return self._finalize_findings(
+        report = self._finalize_findings(
             mc_seqno=block.mc_seqno,
             traces_scanned=len(block.traces),
             raw_findings=raw_findings,
             detector_errors=det_errors,
             truncated=block.truncated,
             watched_addresses=watched,
+            trace_utimes=trace_utimes,
+            fallback_utime=block.gen_utime,
         )
+        shadow_added = 0
+        if self.config.shadow_discovery:
+            flagged_ids = {sf.finding.trace_id for sf in report.findings if sf.finding.trace_id}
+            shadow_added = collect_shadow_candidates_in_batch(
+                block,
+                flagged_trace_ids=flagged_ids,
+                registry=self.registry,
+                store=self.store,
+            )
+            if shadow_added:
+                report = replace(report, shadow_candidates_added=shadow_added)
+        return report
 
     def scan_trace_hash(self, trace_or_tx_hash: str) -> BlockScanReport:
         """Fetch and analyze a single trace by `trace_id` or `tx_hash`."""
@@ -257,19 +301,19 @@ class ScannerEngine:
         )
         all_findings: list[Finding] = []
         all_errors: list[DetectorErrorRecord] = []
-        parsed_count = 0
+        parsed_traces: list[TraceRecord] = []
         mc_seqno: int | None = None
         for raw_trace in raw_traces:
             trace = parse_trace(raw_trace, address_book=address_book)
             if trace is None:
                 continue
+            parsed_traces.append(trace)
             mutated = {tx.account for tx in trace.transactions.values()}
             self._account_cache.invalidate(mutated)
             for addr in mutated:
                 self._jetton_master_cache.pop(addr, None)
             watched = self.store.list_watched_addresses()
             ctx = self._make_context(watched_addresses=watched)
-            parsed_count += 1
             if mc_seqno is None:
                 mc_seqno = trace.mc_seqno
             findings, errors = self.detectors.run_trace(
@@ -280,14 +324,25 @@ class ScannerEngine:
             )
             all_findings.extend(findings)
             all_errors.extend(errors)
+        if parsed_traces:
+            mini_batch = BlockBatch(mc_seqno=mc_seqno or 0, traces=tuple(parsed_traces))
+            all_findings.extend(
+                detect_victim_hits_in_batch(
+                    mini_batch,
+                    store=self.store,
+                    registry=self.registry,
+                )
+            )
+        trace_utimes = _extract_trace_utimes(parsed_traces)
         watched_final = self.store.list_watched_addresses()
         return self._finalize_findings(
             mc_seqno=mc_seqno,
-            traces_scanned=parsed_count,
+            traces_scanned=len(parsed_traces),
             raw_findings=all_findings,
             detector_errors=all_errors,
             truncated=False,
             watched_addresses=watched_final,
+            trace_utimes=trace_utimes,
         )
 
     def retry_failed_alerts(
@@ -351,7 +406,11 @@ class ScannerEngine:
 
         decoded_storage: dict[str, Any] | None = None
         security_findings: list[dict[str, Any]] = []
-        if snap is not None and (snap.data_boc or "jetton_master" in snap.interfaces):
+        if snap is not None and (
+            snap.data_boc
+            or snap.status == "active"
+            or any(i in snap.interfaces for i in ("jetton_master", "nft_sale"))
+        ):
             watched = self.store.list_watched_addresses()
 
             # Use a fresh uncached loader so live inspect_contract never reads stale TTL cache entries
@@ -371,6 +430,7 @@ class ScannerEngine:
                 account_loader=_fresh_accounts,
                 nft_loader=self.client.nft_items,
                 jetton_master_loader=self.client.jetton_masters,
+                get_method_loader=self.client.run_get_method,
                 watched_addresses=watched,
             )
             if (
@@ -404,6 +464,13 @@ class ScannerEngine:
                     raw_findings = audit_sale_contract(canonical, snap, ctx)
                     for rf in raw_findings:
                         scored = self.scorer.score(rf, watched_addresses=watched)
+                        scored = replace(
+                            scored,
+                            impact=classify_initial_impact(
+                                scored,
+                                stored_impact=self.store.get_impact_for_finding(rf.fingerprint),
+                            ),
+                        )
                         scored = replace(scored, explanation=self._fallback_explainer.explain(scored))
                         security_findings.append(scored.to_dict())
             elif code_entry is not None and code_entry.contract_type == "telemint" and snap.data_boc:
@@ -429,7 +496,60 @@ class ScannerEngine:
                     or token_entry is not None
                     or (jm_boc is not None and jm_boc.content_kind is not None)
                 )
-                if is_jetton_master:
+                is_non_sale_contract = is_jetton_master or any(
+                    tag in str(i).lower()
+                    for i in snap.interfaces
+                    for tag in ("wallet_", "tg_wallet", "jetton_", "nft_item", "nft_collection", "teleitem")
+                )
+                gm_sale = None
+                if snap.status == "active" and code_entry is None and not is_non_sale_contract:
+                    try:
+                        gm_sale = parse_get_sale_data_stack(
+                            ctx.run_get_method(canonical, "get_sale_data")
+                        )
+                    except ToncenterError:
+                        gm_sale = None
+                if gm_sale is not None:
+                    decoded_storage = {
+                        "kind": "fixprice_sale",
+                        "version": gm_sale.version,
+                        "initialized": gm_sale.initialized,
+                        "active": not gm_sale.complete and snap.status == "active",
+                        "price_nano": gm_sale.nano,
+                        "price_ton": format_ton(gm_sale.nano),
+                        "fee_percent": (
+                            str(gm_sale.fee_percent) if gm_sale.fee_percent is not None else None
+                        ),
+                        "royalty_percent": (
+                            str(gm_sale.royalty_percent)
+                            if gm_sale.royalty_percent is not None
+                            else None
+                        ),
+                        "nft": gm_sale.nft,
+                        "seller": gm_sale.owner,
+                        "marketplace": gm_sale.marketplace,
+                        "fee_wallet": gm_sale.fee_wallet,
+                        "royalty_address": gm_sale.royalty_address,
+                    }
+                    raw_findings = audit_sale_contract(
+                        canonical,
+                        snap,
+                        ctx,
+                        preparsed_sale=gm_sale,
+                        allow_get_method_fallback=True,
+                    )
+                    for rf in raw_findings:
+                        scored = self.scorer.score(rf, watched_addresses=watched)
+                        scored = replace(
+                            scored,
+                            impact=classify_initial_impact(
+                                scored,
+                                stored_impact=self.store.get_impact_for_finding(rf.fingerprint),
+                            ),
+                        )
+                        scored = replace(scored, explanation=self._fallback_explainer.explain(scored))
+                        security_findings.append(scored.to_dict())
+                elif is_jetton_master:
                     jm_info = None
                     try:
                         jm_info = self.client.jetton_masters([canonical]).get(canonical)
@@ -477,9 +597,18 @@ class ScannerEngine:
                         for rf in raw_findings:
                             scored = self.scorer.score(rf, watched_addresses=watched)
                             scored = replace(
+                                scored,
+                                impact=classify_initial_impact(
+                                    scored,
+                                    stored_impact=self.store.get_impact_for_finding(rf.fingerprint),
+                                ),
+                            )
+                            scored = replace(
                                 scored, explanation=self._fallback_explainer.explain(scored)
                             )
                             security_findings.append(scored.to_dict())
+
+        tracked_trap_rows = self.store.get_active_traps_for_addresses([canonical])
 
         return {
             "address": canonical,
@@ -504,6 +633,7 @@ class ScannerEngine:
             ),
             "decoded_storage": decoded_storage,
             "security_findings": security_findings,
+            "tracked_traps": tracked_trap_rows,
             "verified_marketplace_role": (
                 {"marketplace": market_role[0], "role": market_role[1]} if market_role else None
             ),
@@ -657,6 +787,8 @@ class ScannerEngine:
         detector_errors: Sequence[DetectorErrorRecord],
         truncated: bool,
         watched_addresses: set[str],
+        trace_utimes: dict[str, int | None] | None = None,
+        fallback_utime: int | None = None,
     ) -> BlockScanReport:
         scored_list: list[ScoredFinding] = []
         new_count = 0
@@ -665,9 +797,28 @@ class ScannerEngine:
 
         for finding in raw_findings:
             scored = self.scorer.score(finding, watched_addresses=watched_addresses)
+            stored_impact = self.store.get_impact_for_finding(finding.fingerprint)
+            scored = replace(
+                scored,
+                impact=classify_initial_impact(scored, stored_impact=stored_impact),
+            )
             is_new = self.store.save_finding(scored)
             if is_new:
                 new_count += 1
+
+            det_utime = (
+                trace_utimes.get(finding.trace_id)
+                if (trace_utimes and finding.trace_id)
+                else fallback_utime
+            )
+            if det_utime is None:
+                det_utime = fallback_utime
+            register_traps_for_finding(
+                scored,
+                store=self.store,
+                registry=self.registry,
+                detected_utime=det_utime,
+            )
 
             meets_min = scored.severity.meets(self.config.min_severity)
             unsent_sinks = (
@@ -753,6 +904,28 @@ def _scored_from_payload(payload: dict[str, Any]) -> ScoredFinding | None:
             untrusted_text=dict(payload.get("untrusted_text") or {}),
             fingerprint=str(payload["fingerprint"]),
         )
+        raw_impact = payload.get("impact")
+        impact: ImpactSummary | None = None
+        if isinstance(raw_impact, dict) and raw_impact.get("status"):
+            try:
+                impact = ImpactSummary(
+                    status=ImpactStatus(str(raw_impact["status"])),
+                    victims_count=int(raw_impact.get("victims_count") or 0),
+                    confirmed_loss_nano=int(raw_impact.get("confirmed_loss_nano") or 0),
+                    lead_time_seconds=(
+                        int(raw_impact["lead_time_seconds"])
+                        if isinstance(raw_impact.get("lead_time_seconds"), int)
+                        and not isinstance(raw_impact.get("lead_time_seconds"), bool)
+                        else None
+                    ),
+                    first_hit_trace_id=(
+                        str(raw_impact["first_hit_trace_id"])
+                        if raw_impact.get("first_hit_trace_id")
+                        else None
+                    ),
+                )
+            except (TypeError, ValueError):
+                impact = None
         return ScoredFinding(
             finding=finding,
             score=int(payload["score"]),
@@ -761,6 +934,19 @@ def _scored_from_payload(payload: dict[str, Any]) -> ScoredFinding | None:
                 str(k): int(v) for k, v in (payload.get("score_breakdown") or {}).items()
             },
             explanation=payload.get("explanation"),
+            impact=impact,
         )
     except (KeyError, TypeError, ValueError):
         return None
+
+
+def _extract_trace_utimes(
+    traces: Sequence[TraceRecord],
+    *,
+    fallback_utime: int | None = None,
+) -> dict[str, int | None]:
+    out: dict[str, int | None] = {}
+    for tr in traces:
+        times = [tx.now for tx in tr.transactions.values() if tx.now > 0]
+        out[tr.trace_id] = max(times) if times else fallback_utime
+    return out

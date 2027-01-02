@@ -28,6 +28,8 @@ RULE_BASE_WEIGHTS: dict[str, int] = {
     "multi_asset_drain": 60,
     "deployer_burst": 35,
     "taint_cluster_activity": 45,
+    "unknown_contract_value_trap": 58,
+    "confirmed_victim_hit": 70,
 }
 
 DEFAULT_BASE_BY_KIND: dict[DetectorKind, int] = {

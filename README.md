@@ -116,6 +116,15 @@ See [SECURITY.md](SECURITY.md) for the full threat model and private vulnerabili
 - **`anom_value_loss_on_failure`** — code-agnostic per-branch heuristic catching unknown honeypots where an initiator sends `>= 2 TON` along an outbound branch, a downstream contract fails (compute error, action error, or bounce), no verified/non-dust asset delivery occurs, and `>= 70%` of the branch's TON remains unreturned.
 - **`anom_multi_asset_drain`** — code-agnostic behavioral heuristic catching atomic multi-asset wallet drains across both single-collector and split-collector evasion batches (`>= 2` asset classes routed to `1–2` unverified collectors with balance wipe or no inbound asset return).
 - **`anom_taint_cluster`** — dynamic attacker cluster funding & deployment graph (`actor_edges` + `watched_actors`) tracking outbound contract deploys, fresh-wallet seed funding (`>= 0.2 TON`), and large seed outflows with a strict 2-hop depth cap and anti-explosion hub/infrastructure exclusions.
+- **`anom_unknown_contract_trap`** — code-agnostic multi-block detector catching brand-new unknown-bytecode contracts that trap TON across `>= 2` callers on failed calls or forward `>= 80%` of multi-victim payments to unverified payout wallets with zero asset returns.
+
+---
+
+## Stage 5: Confirmed Victim Impact, Blind-Spot Shadow Discovery & Read-Only Getters
+
+- **Exploit Impact & Confirmed-Victim Tracker (`pipeline/impact.py`, SQLite v3 `tracked_traps` + `victim_hits`):** Every finding carries a deterministic `impact` status (`PRE_EXPLOIT`, `ATTEMPTED`, or `CONFIRMED_VICTIM`). Detected traps (phantom NFT sales, address-poisoning vanity wallets, phishing collectors, malicious Jettons, unknown traps) are automatically monitored on subsequent blocks with zero extra RPC calls; when a real victim later sends non-dust TON/Jettons/NFTs into a tracked trap, TrapWatch records confirmed victims/losses, computes scanner **lead time** (`detected Xm before first victim`), updates the finding, and emits a `confirmed_victim_hit` escalation (`trapwatch impact`).
+- **Shadow Blind-Spot Discovery (`pipeline/shadow.py`, `shadow_candidates`, `trapwatch shadow-audit`):** Optional quiet recall collector recording unflagged borderline events (active-contract failures with TON loss, failed NFT/marketplace actions, newly funded unknown contracts, unflagged dust comment lures, rare custom exit codes) so operators can discover novel attack patterns and convert them into new detectors.
+- **Selective Read-Only `runGetMethod` (`ton/client.py`, `decoders/get_method_decoders.py`):** Strict allowlist (`get_sale_data`, `get_nft_data`, `get_authority_address`, `get_jetton_data`, `get_wallet_data`) with per-block call budgets allowing `sig_sale_storage_audit` and `check-contract` to inspect unknown-bytecode NFT sale contracts and unindexed NFTs without needing local TVM binaries.
 
 ---
 

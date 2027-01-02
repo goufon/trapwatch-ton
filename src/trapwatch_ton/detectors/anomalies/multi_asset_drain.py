@@ -17,6 +17,7 @@ MAX_DRAIN_COLLECTORS_DEFAULT = 2
 MAX_DRAIN_COLLECTORS_WIPED = 5
 MIN_WIPE_PCT = 80
 MIN_HIGHLOAD_WIPE_PCT = 85
+MIN_PARTIAL_DRAIN_PCT = 50
 MIN_NATIVE_TON_NO_BALANCE_NANO = 1 * NANO_PER_TON
 
 
@@ -60,11 +61,22 @@ class MultiAssetDrainDetector(BaseDetector):
         plain_ton_total = sum(
             a.value_nano for a in outflow.assets if a.kind == "native_ton" and a.is_plain_ton
         )
-        substantial_multi = (
-            wiped_balance
-            or plain_ton_total >= MIN_NATIVE_TON_NO_BALANCE_NANO
-            or ("jetton" in distinct_kinds and "nft" in distinct_kinds)
-        )
+        split_mode = len(collectors) > 1
+        # When `ton_drained_pct` is known, suppress benign partial-spend hot-wallet/user batches
+        # (e.g. paying 17 TON + 0.75 USDT out of a 2,773 TON balance) while preserving genuine
+        # multi-asset drains (wiped balance, >= 50% drain, Jetton+NFT sweep, or no-balance fallback).
+        if outflow.ton_drained_pct is None:
+            substantial_multi = (
+                wiped_balance
+                or plain_ton_total >= MIN_NATIVE_TON_NO_BALANCE_NANO
+                or ("jetton" in distinct_kinds and "nft" in distinct_kinds)
+            )
+        else:
+            substantial_multi = (
+                wiped_balance
+                or outflow.ton_drained_pct >= MIN_PARTIAL_DRAIN_PCT
+                or ("jetton" in distinct_kinds and "nft" in distinct_kinds)
+            )
         if not substantial_multi:
             return []
 
@@ -72,7 +84,6 @@ class MultiAssetDrainDetector(BaseDetector):
         if _victim_received_verified_asset_back(trace, outflow.victim, ctx):
             return []
 
-        split_mode = len(collectors) > 1
         strong = wiped_balance or len(outflow.assets) >= 3
         confidence = 0.85 if strong else 0.75
         kinds_str = "+".join(sorted(distinct_kinds))

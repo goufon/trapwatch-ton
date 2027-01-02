@@ -16,6 +16,14 @@ from trapwatch_ton.decoders.boc_utils import (
     read_snake_string,
     safe_cell_from_boc,
 )
+from trapwatch_ton.decoders.get_method_decoders import (
+    GetJettonDataResult,
+    GetNftDataResult,
+    parse_get_authority_address_stack,
+    parse_get_jetton_data_stack,
+    parse_get_nft_data_stack,
+    parse_get_sale_data_stack,
+)
 from trapwatch_ton.decoders.jetton_data import (
     JettonMasterDetails,
     JettonWalletDetails,
@@ -39,6 +47,8 @@ __all__ = [
     "MAX_BOC_B64_LEN",
     "MAX_DICT_ENTRIES",
     "MAX_DICT_STEPS",
+    "GetJettonDataResult",
+    "GetNftDataResult",
     "JettonMasterDetails",
     "JettonWalletDetails",
     "NftItemDetails",
@@ -61,6 +71,10 @@ __all__ = [
     "lookup_bounded_cell_dict",
     "parse_bounded_cell_dict",
     "parse_bounded_coins_dict",
+    "parse_get_authority_address_stack",
+    "parse_get_jetton_data_stack",
+    "parse_get_nft_data_stack",
+    "parse_get_sale_data_stack",
     "parse_tep74_notification_body",
     "parse_tep74_transfer_body",
     "parse_tep74_transfer_body_full",

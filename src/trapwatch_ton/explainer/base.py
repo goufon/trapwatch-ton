@@ -12,7 +12,7 @@ import re
 from typing import Protocol
 from urllib.parse import quote
 
-from trapwatch_ton.models import ScoredFinding
+from trapwatch_ton.models import ImpactStatus, ScoredFinding
 from trapwatch_ton.ton.address import safe_normalize, to_friendly
 from trapwatch_ton.ton.units import format_ton
 from trapwatch_ton.ton.untrusted import strip_control_chars
@@ -60,6 +60,20 @@ class DeterministicExplainer:
             f"Rule: {f.rule_code} ({f.detector_kind.value}, detector={f.detector_id}, confidence={f.confidence:.2f})",
             f"Summary: {summary}",
         ]
+        if scored.impact is not None:
+            imp = scored.impact
+            if imp.status == ImpactStatus.CONFIRMED_VICTIM:
+                parts = [f"CONFIRMED VICTIM ({imp.victims_count} victim(s)"]
+                if imp.confirmed_loss_nano > 0:
+                    parts.append(f", {format_ton(imp.confirmed_loss_nano)} TON confirmed")
+                parts.append(")")
+                if imp.lead_time_seconds is not None and imp.lead_time_seconds > 0:
+                    parts.append(f" [detected {imp.lead_time_seconds}s before first victim]")
+                lines.append("Impact: " + "".join(parts))
+            elif imp.status == ImpactStatus.ATTEMPTED:
+                lines.append("Impact: ATTEMPTED (no confirmed victim loss yet)")
+            else:
+                lines.append("Impact: PRE-EXPLOIT (0 victims so far)")
         if f.loss_nano > 0:
             lines.append(f"Estimated loss: {format_ton(f.loss_nano)} TON")
         if f.mc_seqno is not None:

@@ -41,6 +41,41 @@ class DetectorKind(StrEnum):
     ANOMALY = "anomaly"
 
 
+class ImpactStatus(StrEnum):
+    """Whether a threat was caught pre-exploit or already has confirmed victim losses."""
+
+    PRE_EXPLOIT = "pre_exploit"
+    ATTEMPTED = "attempted"
+    CONFIRMED_VICTIM = "confirmed_victim"
+
+
+@dataclass(frozen=True)
+class ImpactSummary:
+    """Deterministic on-chain victim impact telemetry for a finding."""
+
+    status: ImpactStatus = ImpactStatus.PRE_EXPLOIT
+    victims_count: int = 0
+    confirmed_loss_nano: int = 0
+    lead_time_seconds: int | None = None
+    first_hit_trace_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.victims_count < 0:
+            raise ValueError(f"victims_count must be >= 0, got {self.victims_count}")
+        if self.confirmed_loss_nano < 0:
+            raise ValueError(f"confirmed_loss_nano must be >= 0, got {self.confirmed_loss_nano}")
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "status": str(self.status),
+            "victims_count": self.victims_count,
+            "confirmed_loss_nano": self.confirmed_loss_nano,
+            "confirmed_loss_ton": format_ton(self.confirmed_loss_nano),
+            "lead_time_seconds": self.lead_time_seconds,
+            "first_hit_trace_id": self.first_hit_trace_id,
+        }
+
+
 @dataclass(frozen=True)
 class AccountSnapshot:
     """Normalized state of a single TON account or smart contract."""
@@ -270,13 +305,14 @@ class Finding:
 
 @dataclass(frozen=True)
 class ScoredFinding:
-    """A Finding enriched with a deterministic score (0-100), severity, and explanation."""
+    """A Finding enriched with a deterministic score (0-100), severity, impact, and explanation."""
 
     finding: Finding
     score: int
     severity: Severity
     score_breakdown: dict[str, int] = field(default_factory=dict)
     explanation: str | None = None
+    impact: ImpactSummary | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to a clean JSON-safe dictionary with full user-friendly addresses."""
@@ -303,6 +339,7 @@ class ScoredFinding:
             "evidence": dict(f.evidence),
             "untrusted_text": dict(f.untrusted_text),
             "explanation": self.explanation,
+            "impact": self.impact.to_dict() if self.impact is not None else None,
         }
 
 
